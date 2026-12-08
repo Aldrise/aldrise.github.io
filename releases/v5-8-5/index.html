@@ -303,6 +303,8 @@
       </table>
     </div>
 
+    <p><strong>Dynamic 96K BPE sub-vocabulary extension for cold English prose.</strong> While a 32,768-token hot sub-vocabulary covers &gt;98% of code tokens, literary and historical English prose draws ~37% of words from BPE ranks 32,768&ndash;98,303 (limiting cold literary essays to 103.5 tok/s). Because <code>Q4-DSpark-16</code>&rsquo;s <code>lm_head</code> was trained frozen against Qwen4-35B&rsquo;s BF16 <code>lm_head.weight</code>, ALDRISE Engine dynamically slices rows 32,768&ndash;98,303 from the resident <code>base_dense_bf16</code> shard into warp-32 NVFP4 at startup (+0.07 GiB VRAM, zero additional disk files, calibrated &minus;0.65 out-of-Markov prior, paired with single-tile <code>M &le; 8</code> Dirac point-mass prose pacing). Cold plain-English prose throughput rises to <strong>134.5 tok/s</strong> mean decode (<strong>127.8 tok/s</strong> across historical/architectural/scientific essays; <strong>144.6 tok/s</strong> across technical &amp; product memos) under exact <code>0-TV</code> verification at <code>T = 0.60</code>.</p>
+
     <h3>3.2 Repository Editing Workload: Dual-SAM v2.1 Dirac Point-Mass Verification</h3>
     <p>File refactoring, patch application, and multi-turn repository edits represent a fundamentally different workload regime from cold synthesis because unmodified spans of code recur verbatim from the prompt context. Standard prompt-lookup drafters historically required greedy <code>T = 0</code> decoding. <code>Dual-SAM v2.1</code> maintains a zero-VRAM C++17 suffix automaton over generated tokens plus an exact intrusive reverse-chain 4-token hash index over prompts up to 1M tokens. Whenever a suffix match of length \(\ell \ge 6\) fires, its deterministic continuation \(c_i\) is evaluated as a <strong>Dirac point-mass proposal</strong> \(q_{\text{draft}}(x) = \mathbf{1}[x = c_i]\): at <code>T = 0.60</code>, token \(c_i\) is accepted with exact probability \(\min(1, p_{q\text{-target}}(c_i) / 1) = p_{q\text{-target}}(c_i)\), and the first rejected position samples from \(p_{\text{res}}(x) \propto \max(0, p_{q\text{-target}}(x) - \mathbf{1}[x = c_i])\). With 32-active-expert compact MoE dispatch verifying up to <code>M = 160</code> tokens in one GPU pass, repository edits sustain <strong>1,539.1&ndash;1,845.7 tok/s</strong> decode (reported separately in Table 7).</p>
 
@@ -507,6 +509,14 @@
             <td class="num">&lt; 0.02 GiB</td>
           </tr>
           <tr>
+            <td>&lt; 1K (cold English prose essays &amp; technical memos)</td>
+            <td class="num">880&ndash;1,870</td>
+            <td class="num">0.08&ndash;0.12 s</td>
+            <td class="num">14.9 ms</td>
+            <td class="num"><strong>134.5</strong> (127.8 literary, 144.6 tech)</td>
+            <td class="num">&lt; 0.02 GiB</td>
+          </tr>
+          <tr>
             <td>4K / 16K</td>
             <td class="num">3,652.9 / 3,440.8</td>
             <td class="num">1.12 s / 4.76 s</td>
@@ -555,6 +565,13 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td>1.5K English policy document refactor (prose editing)</td>
+            <td class="num">15.5 ms</td>
+            <td class="num">36.4&ndash;49.8 tok/step</td>
+            <td class="num"><strong>975&ndash;1,325 tok/s</strong></td>
+            <td>Dirac point-mass 0-TV at <code>T = 0.60</code> (<code>M &le; 160</code>)</td>
+          </tr>
           <tr>
             <td>2K&ndash;4K single-file C++/Python refactor</td>
             <td class="num">14.9 ms</td>
