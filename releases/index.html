@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Releases — ALDRISE</title>
+  <meta name="description" content="ALDRISE inference engine releases, quantized weight bundles, and technical reports.">
+  <link rel="canonical" href="https://aldrise.com/releases/">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="ALDRISE">
+  <meta property="og:title" content="Releases — ALDRISE">
+  <meta property="og:description" content="ALDRISE inference engine releases, quantized weight bundles, and technical reports.">
+  <meta property="og:url" content="https://aldrise.com/releases/">
+  <meta property="og:image" content="https://aldrise.com/assets/og-v585.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@AldriseAI">
+  <meta name="twitter:title" content="Releases — ALDRISE">
+  <meta name="twitter:description" content="ALDRISE inference engine releases, quantized weight bundles, and technical reports.">
+  <meta name="twitter:image" content="https://aldrise.com/assets/og-v585.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" class="brand-link" aria-label="ALDRISE Home">
+      <img src="/assets/logo-mark.png" alt="ALDRISE mark" class="brand-mark">
+      <img src="/assets/logo-wordmark.png" alt="ALDRISE" class="brand-wordmark">
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/research/">Research</a>
+      <a href="/releases/" class="active">Releases</a>
+      <a href="/open-source/">Open source</a>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="https://github.com/Aldrise" class="btn-github" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="page-wrap">
+    <h1 class="page-title">Releases</h1>
+    <p class="page-deck">Engines, quantized weights, and technical reports.</p>
+
+    <hr class="section-rule">
+    <div class="eyebrow-date">December 8, 2026 &middot; Engine, Weights &amp; Technical Report</div>
+    <h2 style="margin-top:4px;"><a href="/releases/v5-8-5/">V5.8.5: Breaking the 273 GB/s wall</a></h2>
+    <p>Standalone C++17 and CUDA 13 inference engine, OpenAI-compatible streaming server, 26.16 GiB asymmetric FP8 + 3.25-bpw Hadamard-64 QTIP + 4-bit PLE weights, and 2.70 GiB Q4-DSpark-16 speculative drafter for <code>Qwen/Qwen4-35B-A3B</code> on NVIDIA DGX Spark (<code>sm_121a</code>) and Blackwell workstations (<code>sm_120a</code>).</p>
+
+    <div class="table-wrap">
+      <div class="table-caption"><strong>Table 1.</strong> V5.8.5 single-Spark summary and published artifacts.</div>
+      <table class="booktabs">
+        <thead>
+          <tr>
+            <th>Metric / Artifact</th>
+            <th>Result / Location</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Cold code generation</td>
+            <td><strong>309.4 tok/s</strong> mean (327.2 C++20, 445.4 HE+)</td>
+            <td>11.3&times; stock vLLM BF16, 8.1&times; stock vLLM FP8+MTP-3</td>
+          </tr>
+          <tr>
+            <td>Repository &amp; file edits</td>
+            <td><strong>1,539&ndash;1,846 tok/s</strong> (14.9&ndash;16.0 ms warm TTFT)</td>
+            <td>Dual-SAM v2.1 at T = 0.6, 0-TV exact verification</td>
+          </tr>
+          <tr>
+            <td>Long context &amp; 1M pool</td>
+            <td><strong>3,441&ndash;3,942 tok/s</strong> prefill; <strong>208&ndash;233 tok/s</strong> decode to 256K</td>
+            <td>10.18 GiB full 1M KV+QSA; 2,804 prefill / 122.2 decode at 1M</td>
+          </tr>
+          <tr>
+            <td>Multi-stream serving</td>
+            <td><strong>1,895.6 tok/s</strong> decode across 64 streams</td>
+            <td>1,433.7 tok/s E2E wall including prefill (29.1 tok/s/user)</td>
+          </tr>
+          <tr>
+            <td>Public evaluations (pass@1)</td>
+            <td><strong>93.9%</strong> HE (87.8% HE+), <strong>88.4%</strong> MBPP, <strong>80.0%</strong> AIME 2025</td>
+            <td>75.3% GPQA-Diamond (12K cap); 72.8% custom 81-task suite</td>
+          </tr>
+          <tr>
+            <td>Source repository</td>
+            <td><a href="https://github.com/Aldrise/aldrise-qwen4-spark" target="_blank" rel="noopener">github.com/Aldrise/aldrise-qwen4-spark</a></td>
+            <td>Apache-2.0 (~2.5 MB, QuickGate 8/8 PASS in 33.7 s)</td>
+          </tr>
+          <tr>
+            <td>Weights &amp; drafter bundle</td>
+            <td><a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121" target="_blank" rel="noopener">ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121</a></td>
+            <td>Apache-2.0 (30.5 GiB download &rarr; 28.86 GiB active VRAM)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><a href="/releases/v5-8-5/"><strong>Read full technical report &rarr;</strong></a> &nbsp;&middot;&nbsp; <a href="/open-source/">Installation &amp; QuickGate verification &rarr;</a></p>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">ALDRISE</div>
+        <div>Aldridge Research in Intelligent Systems Engineering</div>
+        <div><a href="mailto:contact@aldrise.com">contact@aldrise.com</a></div>
+      </div>
+      <div>
+        <div class="footer-links-row">
+          <a href="/research/">Research</a>
+          <a href="/releases/">Releases</a>
+          <a href="/open-source/">Open source</a>
+          <a href="/about/">About</a>
+          <a href="/contact/">Contact</a>
+        </div>
+        <div class="footer-links-row">
+          <a href="https://github.com/Aldrise" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://huggingface.co/ALDRISE" target="_blank" rel="noopener">Hugging Face</a>
+          <a href="https://x.com/AldriseAI" target="_blank" rel="noopener">X</a>
+        </div>
+        <div>&copy; 2026 ALDRISE. Code and weights released under Apache-2.0.</div>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

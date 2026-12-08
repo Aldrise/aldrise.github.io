@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research — ALDRISE</title>
+  <meta name="description" content="How we work, what we measure, and what we threw away. Bare-metal inference, quantization, and exact speculative decoding on NVIDIA DGX Spark.">
+  <link rel="canonical" href="https://aldrise.com/research/">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="ALDRISE">
+  <meta property="og:title" content="Research — ALDRISE">
+  <meta property="og:description" content="How we work, what we measure, and what we threw away. Bare-metal inference, quantization, and exact speculative decoding on NVIDIA DGX Spark.">
+  <meta property="og:url" content="https://aldrise.com/research/">
+  <meta property="og:image" content="https://aldrise.com/assets/og-v585.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@AldriseAI">
+  <meta name="twitter:title" content="Research — ALDRISE">
+  <meta name="twitter:description" content="How we work, what we measure, and what we threw away. Bare-metal inference, quantization, and exact speculative decoding on NVIDIA DGX Spark.">
+  <meta name="twitter:image" content="https://aldrise.com/assets/og-v585.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" class="brand-link" aria-label="ALDRISE Home">
+      <img src="/assets/logo-mark.png" alt="ALDRISE mark" class="brand-mark">
+      <img src="/assets/logo-wordmark.png" alt="ALDRISE" class="brand-wordmark">
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/research/" class="active">Research</a>
+      <a href="/releases/">Releases</a>
+      <a href="/open-source/">Open source</a>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="https://github.com/Aldrise" class="btn-github" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="page-wrap">
+    <h1 class="page-title">Research</h1>
+    <p class="page-deck">How we work, what we measure, and what we threw away.</p>
+
+    <div class="grid-2-wide-left">
+      <div>
+        <p>Our work sits where model architecture meets memory bandwidth. We take one model and one machine at a time and ask how close we can get to the hardware&rsquo;s limit without losing a point of measured quality.</p>
+        <p>The current target is Qwen4-35B-A3B on a single NVIDIA DGX Spark. The model mixes recurrent and attention layers, four-stream hyper-connections, a 19 GiB embedding table, and 256 fine-grained experts. The machine has plenty of memory and very little bandwidth. Generic serving stacks struggle with that combination, which makes it a useful place to do research.</p>
+      </div>
+      <div>
+        <div class="table-caption"><strong>Table 1.</strong> Current platform.</div>
+        <table class="booktabs kv-table">
+          <tbody>
+            <tr><td>Machine</td><td>NVIDIA DGX Spark</td></tr>
+            <tr><td>Chip</td><td>GB10 Blackwell, <code>sm_121a</code></td></tr>
+            <tr><td>Memory</td><td>128 GB unified LPDDR5x</td></tr>
+            <tr><td>Bandwidth</td><td>273 GB/s peak, 236 GB/s measured</td></tr>
+            <tr><td>CPU</td><td>10 Cortex-X925 performance cores at 3.9 GHz</td></tr>
+            <tr><td>Scale-out</td><td>Two Sparks over dual-rail 200G ConnectX-7 RoCE v2</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h2>Method</h2>
+    <div class="grid-2">
+      <div>
+        <p><strong>Speed is reported with accuracy.</strong> Every throughput number we publish comes from the same build, configuration, and sampling settings as the accuracy scores beside it.</p>
+        <p><strong>Graded by execution.</strong> Builds run HumanEval+, MBPP+, AIME 2025, GPQA-Diamond, our 81-task Python and C++20 suite, our 36-task competitive algorithms suite, and ALDRISE QuickGate, an 8-gate check that finishes in about 34 seconds.</p>
+      </div>
+      <div>
+        <p><strong>Proxy metrics are not enough.</strong> Perplexity and needle-in-a-haystack retrieval are useful smoke tests, but on their own they let real regressions through (Table 2).</p>
+        <p><strong>Exact means exact.</strong> When we say speculative decoding is exact, we mean the output distribution is identical to the quantized target model, and we say which target.</p>
+      </div>
+    </div>
+
+    <h2>Negative results</h2>
+    <p>We publish the optimizations that failed. Each one below passed perplexity or long-context retrieval checks and would have shipped silently without execution-graded evaluation.</p>
+
+    <div class="table-wrap">
+      <div class="table-caption"><strong>Table 2.</strong> Rejected during V5.8.5.</div>
+      <table class="booktabs">
+        <thead>
+          <tr>
+            <th>Change</th>
+            <th>Looked fine on</th>
+            <th>Failed on</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>3.0-bit hyper-connections</td>
+            <td>137K needle and canary checks, 8/8</td>
+            <td>Competitive algorithms, 63.9% &rarr; 41.7%</td>
+          </tr>
+          <tr>
+            <td><code>presence_penalty &gt; 0</code> during reasoning</td>
+            <td>A common default of 0.5&ndash;1.5</td>
+            <td>Frontend build completion, 100% &rarr; 60%</td>
+          </tr>
+          <tr>
+            <td>2-bit experts judged by perplexity</td>
+            <td>Perplexity within 0.0141 of the FP8 teacher</td>
+            <td>Hard algorithmic problems, &minus;32 pp</td>
+          </tr>
+          <tr>
+            <td>INT8 collectives across two Sparks</td>
+            <td>0.3% faster on the wire</td>
+            <td>Competitive coding, &minus;8.3 pp</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Areas</h2>
+    <div class="grid-2">
+      <div>
+        <p><strong>Inference engines.</strong> Standalone C++ and CUDA compiled for one chip, with fused kernels, CUDA graphs, and nothing between the model and the hardware.</p>
+        <p><strong>Quantization.</strong> Mixed-precision recipes that protect the parts of a model that are always active and compress the parts that are sparse, including trellis-coded and incoherence-processed formats.</p>
+      </div>
+      <div>
+        <p><strong>Speculative decoding.</strong> Neural and suffix-match drafters with exact verification at nonzero temperature, and draft lengths calibrated to measured step latency.</p>
+        <p><strong>Long context and serving.</strong> Sparse attention, recurrent-state caching, and multi-user batching that keep one desktop machine useful at 1M tokens or 64 users.</p>
+      </div>
+    </div>
+
+    <h2>Publications</h2>
+    <p><a href="/releases/v5-8-5/">V5.8.5: Breaking the 273 GB/s wall</a>. Release notes and technical report, December 2026.</p>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">ALDRISE</div>
+        <div>Aldridge Research in Intelligent Systems Engineering</div>
+        <div><a href="mailto:contact@aldrise.com">contact@aldrise.com</a></div>
+      </div>
+      <div>
+        <div class="footer-links-row">
+          <a href="/research/">Research</a>
+          <a href="/releases/">Releases</a>
+          <a href="/open-source/">Open source</a>
+          <a href="/about/">About</a>
+          <a href="/contact/">Contact</a>
+        </div>
+        <div class="footer-links-row">
+          <a href="https://github.com/Aldrise" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://huggingface.co/ALDRISE" target="_blank" rel="noopener">Hugging Face</a>
+          <a href="https://x.com/AldriseAI" target="_blank" rel="noopener">X</a>
+        </div>
+        <div>&copy; 2026 ALDRISE. Code and weights released under Apache-2.0.</div>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

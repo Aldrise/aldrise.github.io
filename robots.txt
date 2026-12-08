@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://aldrise.com/sitemap.xml
