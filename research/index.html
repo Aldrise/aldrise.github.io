@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Research — ALDRISE</title>
-  <meta name="description" content="How we work, what we measure, and what we threw away. Bare-metal inference, quantization, and exact speculative decoding on NVIDIA DGX Spark.">
+  <meta name="description" content="How we work, what we measure, and what we threw away. ALDRISE Engine bare-metal inference, quantization, and exact speculative decoding on NVIDIA DGX Spark.">
   <link rel="canonical" href="https://aldrise.com/research/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -13,13 +13,13 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ALDRISE">
   <meta property="og:title" content="Research — ALDRISE">
-  <meta property="og:description" content="How we work, what we measure, and what we threw away. Bare-metal inference, quantization, and exact speculative decoding on NVIDIA DGX Spark.">
+  <meta property="og:description" content="How we work, what we measure, and what we threw away. ALDRISE Engine bare-metal inference, quantization, and exact speculative decoding on NVIDIA DGX Spark.">
   <meta property="og:url" content="https://aldrise.com/research/">
   <meta property="og:image" content="https://aldrise.com/assets/og-v585.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="Research — ALDRISE">
-  <meta name="twitter:description" content="How we work, what we measure, and what we threw away. Bare-metal inference, quantization, and exact speculative decoding on NVIDIA DGX Spark.">
+  <meta name="twitter:description" content="How we work, what we measure, and what we threw away. ALDRISE Engine bare-metal inference, quantization, and exact speculative decoding on NVIDIA DGX Spark.">
   <meta name="twitter:image" content="https://aldrise.com/assets/og-v585.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,7 +50,7 @@
     <div class="grid-2-wide-left">
       <div>
         <p>Our work sits where model architecture meets memory bandwidth. We take one model and one machine at a time and ask how close we can get to the hardware&rsquo;s limit without losing a point of measured quality.</p>
-        <p>The current target is Qwen4-35B-A3B on a single NVIDIA DGX Spark. The model mixes recurrent and attention layers, four-stream hyper-connections, a 19 GiB embedding table, and 256 fine-grained experts. The machine has plenty of memory and very little bandwidth. Generic serving stacks struggle with that combination, which makes it a useful place to do research.</p>
+        <p>Our flagship vehicle for this work is the <strong>ALDRISE Engine</strong>. Its current target is Qwen4-35B-A3B on a single NVIDIA DGX Spark. The model mixes recurrent and attention layers, four-stream hyper-connections, a 19 GiB embedding table, and 256 fine-grained experts. The machine has plenty of memory and very little bandwidth. Generic serving stacks struggle with that combination, which makes it a useful place to do research.</p>
       </div>
       <div>
         <div class="table-caption"><strong>Table 1.</strong> Current platform.</div>
@@ -70,12 +70,12 @@
     <h2>Method</h2>
     <div class="grid-2">
       <div>
-        <p><strong>Speed is reported with accuracy.</strong> Every throughput number we publish comes from the same build, configuration, and sampling settings as the accuracy scores beside it.</p>
-        <p><strong>Graded by execution.</strong> Builds run HumanEval+, MBPP+, AIME 2025, GPQA-Diamond, our 81-task Python and C++20 suite, our 36-task competitive algorithms suite, and ALDRISE QuickGate, an 8-gate check that finishes in about 34 seconds.</p>
+        <p><strong>Speed is reported with accuracy and protocol.</strong> Every throughput number we publish comes from the same build, configuration, token budget, and sampling schedule as the accuracy scores beside it—with cold generation and high-overlap repository editing reported separately.</p>
+        <p><strong>Graded by execution.</strong> Builds run HumanEval+, MBPP+, AIME 2025, GPQA-Diamond, our 81-task Python and C++20 suite, our 36-task competitive algorithms suite, and <strong>ALDRISE QuickGate</strong>, an 8-gate validation suite that finishes in about 34 seconds.</p>
       </div>
       <div>
-        <p><strong>Proxy metrics are not enough.</strong> Perplexity and needle-in-a-haystack retrieval are useful smoke tests, but on their own they let real regressions through (Table 2).</p>
-        <p><strong>Exact means exact.</strong> When we say speculative decoding is exact, we mean the output distribution is identical to the quantized target model, and we say which target.</p>
+        <p><strong>Proxy metrics are not enough.</strong> Perplexity and million-token needle-in-a-haystack retrieval are necessary smoke tests of numerical stability and cache addressing, not proof of reasoning fidelity; on their own they let real regressions through (Table 2).</p>
+        <p><strong>Exact means exact with respect to the quantized target.</strong> When we say speculative decoding is exact (<code>0-TV</code>), we mean its output distribution is mathematically identical to the loaded quantized target model—not the unquantized BF16 checkpoint, whose quantization delta is measured separately on executable benchmarks.</p>
       </div>
     </div>
 
@@ -83,7 +83,7 @@
     <p>We publish the optimizations that failed. Each one below passed perplexity or long-context retrieval checks and would have shipped silently without execution-graded evaluation.</p>
 
     <div class="table-wrap">
-      <div class="table-caption"><strong>Table 2.</strong> Rejected during V5.8.5.</div>
+      <div class="table-caption"><strong>Table 2.</strong> Rejected during ALDRISE Engine V5.8.5 development.</div>
       <table class="booktabs">
         <thead>
           <tr>
@@ -120,17 +120,17 @@
     <h2>Areas</h2>
     <div class="grid-2">
       <div>
-        <p><strong>Inference engines.</strong> Standalone C++ and CUDA compiled for one chip, with fused kernels, CUDA graphs, and nothing between the model and the hardware.</p>
+        <p><strong>ALDRISE Engine.</strong> Standalone C++17 and CUDA execution architecture compiled directly for target silicon, with zero-spill Tensor-Core kernels, CUDA graphs, and nothing between the model and the hardware.</p>
         <p><strong>Quantization.</strong> Mixed-precision recipes that protect the parts of a model that are always active and compress the parts that are sparse, including trellis-coded and incoherence-processed formats.</p>
       </div>
       <div>
-        <p><strong>Speculative decoding.</strong> Neural and suffix-match drafters with exact verification at nonzero temperature, and draft lengths calibrated to measured step latency.</p>
-        <p><strong>Long context and serving.</strong> Sparse attention, recurrent-state caching, and multi-user batching that keep one desktop machine useful at 1M tokens or 64 users.</p>
+        <p><strong>Speculative decoding.</strong> Neural block-diffusion and suffix-match drafters with exact <code>0-TV</code> verification at nonzero temperature, and draft lengths calibrated to measured step latency.</p>
+        <p><strong>Long context and serving.</strong> Sparse page-summarized attention, recurrent-state snapshotting, and multi-user speculative batching that keep one desktop machine useful at 1M tokens or 64 concurrent users.</p>
       </div>
     </div>
 
     <h2>Publications</h2>
-    <p><a href="/releases/v5-8-5/">V5.8.5: Breaking the 273 GB/s wall</a>. Release notes and technical report, December 2026.</p>
+    <p><a href="/releases/v5-8-5/">ALDRISE Engine V5.8.5: Breaking the 273 GB/s wall</a>. Release notes and technical report, December 2026.</p>
 
   </main>
 

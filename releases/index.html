@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Releases — ALDRISE</title>
-  <meta name="description" content="ALDRISE inference engine releases, quantized weight bundles, and technical reports.">
+  <meta name="description" content="ALDRISE Engine releases, model-specific weight distributions, and technical reports.">
   <link rel="canonical" href="https://aldrise.com/releases/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -13,13 +13,13 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ALDRISE">
   <meta property="og:title" content="Releases — ALDRISE">
-  <meta property="og:description" content="ALDRISE inference engine releases, quantized weight bundles, and technical reports.">
+  <meta property="og:description" content="ALDRISE Engine releases, model-specific weight distributions, and technical reports.">
   <meta property="og:url" content="https://aldrise.com/releases/">
   <meta property="og:image" content="https://aldrise.com/assets/og-v585.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="Releases — ALDRISE">
-  <meta name="twitter:description" content="ALDRISE inference engine releases, quantized weight bundles, and technical reports.">
+  <meta name="twitter:description" content="ALDRISE Engine releases, model-specific weight distributions, and technical reports.">
   <meta name="twitter:image" content="https://aldrise.com/assets/og-v585.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,64 +45,64 @@
 
   <main class="page-wrap">
     <h1 class="page-title">Releases</h1>
-    <p class="page-deck">Engines, quantized weights, and technical reports.</p>
+    <p class="page-deck">ALDRISE Engine releases, model-specific weight distributions, and technical reports.</p>
 
     <hr class="section-rule">
-    <div class="eyebrow-date">December 8, 2026 &middot; Engine, Weights &amp; Technical Report</div>
-    <h2 style="margin-top:4px;"><a href="/releases/v5-8-5/">V5.8.5: Breaking the 273 GB/s wall</a></h2>
-    <p>Standalone C++17 and CUDA 13 inference engine, OpenAI-compatible streaming server, 26.16 GiB asymmetric FP8 + 3.25-bpw Hadamard-64 QTIP + 4-bit PLE weights, and 2.70 GiB Q4-DSpark-16 speculative drafter for <code>Qwen/Qwen4-35B-A3B</code> on NVIDIA DGX Spark (<code>sm_121a</code>) and Blackwell workstations (<code>sm_120a</code>).</p>
+    <div class="eyebrow-date">December 8, 2026 &middot; ALDRISE Engine Release &amp; Technical Report</div>
+    <h2 style="margin-top:4px;"><a href="/releases/v5-8-5/">ALDRISE Engine V5.8.5: Breaking the 273 GB/s wall</a></h2>
+    <p>Release <strong>V5.8.5</strong> of the <strong>ALDRISE Engine</strong> (<code>aldrise-qwen4-spark</code>), paired with the <strong><code>Qwen4-35B-A3B-ALDRISE-SM121</code></strong> weight &amp; drafter distribution (26.16 GiB asymmetric FP8 + 3.25-bpw Hadamard-64 QTIP + 4-bit PLE target weights and 2.70 GiB <code>Q4-DSpark-16</code> drafter) and the <strong>ALDRISE QuickGate</strong> 8-gate validation framework for NVIDIA DGX Spark (<code>sm_121a</code>) and Blackwell workstations (<code>sm_120a</code>).</p>
 
     <div class="table-wrap">
-      <div class="table-caption"><strong>Table 1.</strong> V5.8.5 single-Spark summary and published artifacts.</div>
+      <div class="table-caption"><strong>Table 1.</strong> ALDRISE Engine V5.8.5 single-Spark summary and artifact stack.</div>
       <table class="booktabs">
         <thead>
           <tr>
-            <th>Metric / Artifact</th>
-            <th>Result / Location</th>
-            <th>Notes</th>
+            <th>Component / Workload</th>
+            <th>Result / Artifact</th>
+            <th>Scope &amp; Verification Notes</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>Cold code generation</td>
+            <td><strong>ALDRISE Engine</strong> (<code>V5.8.5</code>)</td>
+            <td><a href="https://github.com/Aldrise/aldrise-qwen4-spark" target="_blank" rel="noopener">github.com/Aldrise/aldrise-qwen4-spark</a></td>
+            <td>Apache-2.0 C++17 / CUDA 13 runtime &amp; OpenAI SSE server (~2.5 MB)</td>
+          </tr>
+          <tr>
+            <td><strong>Weight distribution</strong></td>
+            <td><a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121" target="_blank" rel="noopener">Qwen4-35B-A3B-ALDRISE-SM121</a></td>
+            <td>30.5 GiB bundle &rarr; 28.86 GiB resident weights (39.10 GiB at full 1M)</td>
+          </tr>
+          <tr>
+            <td><strong>ALDRISE QuickGate</strong></td>
+            <td><code>eval/aldrise_quickgate.py</code></td>
+            <td>8/8 hardware, determinism, tool-stream &amp; abort gates in 33.7 s</td>
+          </tr>
+          <tr>
+            <td>Cold generation (0% overlap)</td>
             <td><strong>309.4 tok/s</strong> mean (327.2 C++20, 445.4 HE+)</td>
-            <td>11.3&times; stock vLLM BF16, 8.1&times; stock vLLM FP8+MTP-3</td>
+            <td><code>Q4-DSpark-16</code> drafter; 11.3&times; stock vLLM BF16, 8.1&times; FP8+MTP-3</td>
           </tr>
           <tr>
-            <td>Repository &amp; file edits</td>
+            <td>Repository editing (high overlap)</td>
             <td><strong>1,539&ndash;1,846 tok/s</strong> (14.9&ndash;16.0 ms warm TTFT)</td>
-            <td>Dual-SAM v2.1 at T = 0.6, 0-TV exact verification</td>
+            <td><code>Dual-SAM v2.1</code> suffix drafter at T=0.60 (0-TV w.r.t. quantized target)</td>
           </tr>
           <tr>
-            <td>Long context &amp; 1M pool</td>
+            <td>Long context &amp; 1M capacity</td>
             <td><strong>3,441&ndash;3,942 tok/s</strong> prefill; <strong>208&ndash;233 tok/s</strong> decode to 256K</td>
-            <td>10.18 GiB full 1M KV+QSA; 2,804 prefill / 122.2 decode at 1M</td>
-          </tr>
-          <tr>
-            <td>Multi-stream serving</td>
-            <td><strong>1,895.6 tok/s</strong> decode across 64 streams</td>
-            <td>1,433.7 tok/s E2E wall including prefill (29.1 tok/s/user)</td>
+            <td>10.18 GiB 1M KV+QSA + 0.06 GiB GDN; 2,804 prefill / 122.2 decode at 1M</td>
           </tr>
           <tr>
             <td>Public evaluations (pass@1)</td>
             <td><strong>93.9%</strong> HE (87.8% HE+), <strong>88.4%</strong> MBPP, <strong>80.0%</strong> AIME 2025</td>
-            <td>75.3% GPQA-Diamond (12K cap); 72.8% custom 81-task suite</td>
-          </tr>
-          <tr>
-            <td>Source repository</td>
-            <td><a href="https://github.com/Aldrise/aldrise-qwen4-spark" target="_blank" rel="noopener">github.com/Aldrise/aldrise-qwen4-spark</a></td>
-            <td>Apache-2.0 (~2.5 MB, QuickGate 8/8 PASS in 33.7 s)</td>
-          </tr>
-          <tr>
-            <td>Weights &amp; drafter bundle</td>
-            <td><a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121" target="_blank" rel="noopener">ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121</a></td>
-            <td>Apache-2.0 (30.5 GiB download &rarr; 28.86 GiB active VRAM)</td>
+            <td>75.3% GPQA-Diamond (12K cap); 72.8% 2-seed mean on 81-task suite</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <p><a href="/releases/v5-8-5/"><strong>Read full technical report &rarr;</strong></a> &nbsp;&middot;&nbsp; <a href="/open-source/">Installation &amp; QuickGate verification &rarr;</a></p>
+    <p><a href="/releases/v5-8-5/"><strong>Read full technical report &rarr;</strong></a> &nbsp;&middot;&nbsp; <a href="/open-source/">Installation &amp; ALDRISE QuickGate verification &rarr;</a></p>
 
   </main>
 

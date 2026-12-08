@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Open source — ALDRISE</title>
-  <meta name="description" content="Apache-2.0 C++17/CUDA 13 engine, 30.5 GiB Qwen4-35B-A3B weights + Q4-DSpark-16 drafter, and QuickGate evaluation harness.">
+  <meta name="description" content="Apache-2.0 ALDRISE Engine V5.8.5, 30.5 GiB Qwen4-35B-A3B-ALDRISE-SM121 weight distribution, and ALDRISE QuickGate validation framework.">
   <link rel="canonical" href="https://aldrise.com/open-source/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -13,13 +13,13 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ALDRISE">
   <meta property="og:title" content="Open source — ALDRISE">
-  <meta property="og:description" content="Apache-2.0 C++17/CUDA 13 engine, 30.5 GiB Qwen4-35B-A3B weights + Q4-DSpark-16 drafter, and QuickGate evaluation harness.">
+  <meta property="og:description" content="Apache-2.0 ALDRISE Engine V5.8.5, 30.5 GiB Qwen4-35B-A3B-ALDRISE-SM121 weight distribution, and ALDRISE QuickGate validation framework.">
   <meta property="og:url" content="https://aldrise.com/open-source/">
   <meta property="og:image" content="https://aldrise.com/assets/og-v585.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="Open source — ALDRISE">
-  <meta name="twitter:description" content="Apache-2.0 C++17/CUDA 13 engine, 30.5 GiB Qwen4-35B-A3B weights + Q4-DSpark-16 drafter, and QuickGate evaluation harness.">
+  <meta name="twitter:description" content="Apache-2.0 ALDRISE Engine V5.8.5, 30.5 GiB Qwen4-35B-A3B-ALDRISE-SM121 weight distribution, and ALDRISE QuickGate validation framework.">
   <meta name="twitter:image" content="https://aldrise.com/assets/og-v585.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,55 +45,55 @@
 
   <main class="article-wrap">
     <h1 class="page-title">Open source</h1>
-    <p class="page-deck">Code, weights, and the evaluation harness, released under Apache-2.0.</p>
+    <p class="page-deck">ALDRISE Engine, model-specific weight distributions, and ALDRISE QuickGate, released under Apache-2.0.</p>
 
     <div class="table-wrap">
-      <div class="table-caption"><strong>Table 1.</strong> Published artifacts for V5.8.5.</div>
+      <div class="table-caption"><strong>Table 1.</strong> Published components for ALDRISE Engine V5.8.5.</div>
       <table class="booktabs">
         <thead>
           <tr>
-            <th>Repository</th>
-            <th>Contents</th>
+            <th>Component</th>
+            <th>Repository &amp; Role</th>
             <th class="num">Size</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><a href="https://github.com/Aldrise/aldrise-qwen4-spark" target="_blank" rel="noopener">aldrise-qwen4-spark</a><br>GitHub</td>
-            <td>The C++17 and CUDA 13 engine, an OpenAI-compatible streaming server, setup scripts, and the ALDRISE QuickGate evaluation harness. No vLLM or PyTorch container dependency.</td>
+            <td><strong>ALDRISE Engine</strong><br>(Release <code>V5.8.5</code>)</td>
+            <td><a href="https://github.com/Aldrise/aldrise-qwen4-spark" target="_blank" rel="noopener">Aldrise/aldrise-qwen4-spark</a> (GitHub) &mdash; Standalone C++17 and CUDA 13 execution engine, zero-PyTorch OpenAI-compatible SSE server, Docker build scripts, and <strong>ALDRISE QuickGate</strong> (<code>eval/aldrise_quickgate.py</code>).</td>
             <td class="num">~2.5 MB</td>
           </tr>
           <tr>
-            <td><a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121" target="_blank" rel="noopener">Qwen4-35B-A3B-ALDRISE-SM121</a><br>Hugging Face</td>
-            <td>Standalone quantized Qwen4-35B-A3B weights and the Q4-DSpark-16 drafter, built for GB10 (<code>sm_121a</code>) and Blackwell workstations (<code>sm_120a</code>).</td>
+            <td><strong>Weight Distribution</strong><br><code>Qwen4-35B-A3B-ALDRISE-SM121</code></td>
+            <td><a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121" target="_blank" rel="noopener">ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121</a> (Hugging Face) &mdash; Quantized Qwen4-35B-A3B target weights (26.16 GiB resident) and <code>Q4-DSpark-16</code> drafter (2.70 GiB resident) for GB10 (<code>sm_121a</code>) and Blackwell workstations (<code>sm_120a</code>).</td>
             <td class="num">30.5 GiB</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <h2>Run it on a DGX Spark</h2>
-    <p>You need one NVIDIA DGX Spark (GB10, <code>sm_121a</code>) with room for the 2.5 GB build image and the 30.5 GiB (32.4 GB) weight bundle.</p>
+    <h2>Run ALDRISE Engine on a DGX Spark</h2>
+    <p>You need one NVIDIA DGX Spark (GB10, <code>sm_121a</code>) with room for the 2.5 GB CUDA 13 build image and the 30.5 GiB (32.4 GB) weight distribution.</p>
 
     <ol class="step-list">
-      <li><strong>Clone the repository.</strong>
+      <li><strong>Clone the ALDRISE Engine repository.</strong>
         <pre><code>git clone https://github.com/Aldrise/aldrise-qwen4-spark.git
 cd aldrise-qwen4-spark</code></pre>
       </li>
-      <li><strong>Build and download.</strong> Builds the CUDA 13 <code>sm_121a</code> image and pulls the weight bundle.
+      <li><strong>Build and download.</strong> Compiles ALDRISE Engine V5.8.5 for <code>sm_121a</code> and pulls <code>Qwen4-35B-A3B-ALDRISE-SM121</code>.
         <pre><code>./scripts/setup_and_download.sh</code></pre>
       </li>
-      <li><strong>Start the server.</strong> Launches the 1M-context engine with an OpenAI-compatible streaming server on port 8014.
+      <li><strong>Start the server.</strong> Launches the 1M-context engine (39.10 GiB total active allocation) with an OpenAI-compatible streaming server on port 8014.
         <pre><code>./scripts/serve_tp1.sh</code></pre>
       </li>
-      <li><strong>Check your build.</strong> QuickGate runs 8 gates. V5.8.5 passes all 8 in 33.7 seconds on our machine.
+      <li><strong>Validate with ALDRISE QuickGate.</strong> QuickGate runs 8 hardware, determinism, streaming, and abort gates. V5.8.5 passes all 8 in 33.7 seconds on our machine.
         <pre><code>python3 eval/aldrise_quickgate.py \
   --url http://127.0.0.1:8014 --quick</code></pre>
       </li>
     </ol>
 
     <h2>Optional modes</h2>
-    <p>The same binary carries three opt-in gears. Each one trades something away, so none is on by default.</p>
+    <p>The unified ALDRISE Engine binary carries three opt-in gears. Each one trades something away, so none is on by default.</p>
 
     <div class="table-wrap">
       <div class="table-caption"><strong>Table 2.</strong> Optional gears and when to use them.</div>
@@ -127,18 +127,17 @@ cd aldrise-qwen4-spark</code></pre>
 
     <h2>Cite this work</h2>
     <pre><code>@misc{aldrise2026spark,
-  title  = {Breaking the 273 GB/s Wall: 309 tok/s Cold Code,
-            1,846 tok/s Repo Edits, and 1M Context for
+  title  = {ALDRISE Engine V5.8.5: Breaking the 273 GB/s Wall for
             Qwen4-35B-A3B on One NVIDIA DGX Spark},
   author = {{ALDRISE}},
   year   = {2026},
   month  = dec,
-  note   = {Technical report, ALDRISE V5.8.5},
-  url    = {https://github.com/Aldrise/aldrise-qwen4-spark}
+  note   = {Technical report, ALDRISE Engine V5.8.5},
+  url    = {https://aldrise.com/releases/v5-8-5/}
 }</code></pre>
 
     <h2>Report a problem</h2>
-    <p>Open an issue on <a href="https://github.com/Aldrise/aldrise-qwen4-spark/issues" target="_blank" rel="noopener">GitHub</a> with your QuickGate output, hardware, and driver versions so others can find the fix. For anything that shouldn&rsquo;t be public, write to <a href="mailto:contact@aldrise.com">contact@aldrise.com</a>.</p>
+    <p>Open an issue on <a href="https://github.com/Aldrise/aldrise-qwen4-spark/issues" target="_blank" rel="noopener">GitHub</a> with your ALDRISE QuickGate output, hardware, and driver versions so others can find the fix. For anything that shouldn&rsquo;t be public, write to <a href="mailto:contact@aldrise.com">contact@aldrise.com</a>.</p>
 
   </main>
 
