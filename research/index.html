@@ -113,6 +113,11 @@
             <td>0.3% faster on the wire</td>
             <td>Competitive coding, &minus;8.3 pp</td>
           </tr>
+          <tr>
+            <td>Static L2 cache carving (<code>cudaLimitPersistingL2CacheSize</code>)</td>
+            <td>Isolated MoE activation hit rate in 24 MiB L2</td>
+            <td>Starved <code>cuBLASLt</code> dense GEMMs (61 ms &rarr; 190 ms; replaced by 4K chunking + <code>ld.global.cs</code>)</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -130,7 +135,8 @@
     </div>
 
     <h2>Publications</h2>
-    <p><a href="/releases/v5-8-5/">ALDRISE Engine V5.8.5: Breaking the 273 GB/s wall</a>. Release notes and technical report, December 2026.</p>
+    <p><a href="/releases/v5-9/">ALDRISE Engine V5.9: #1 on SparkModelBench (96.7/100) &amp; 7,975 tok/s L2-resident prefill</a>. Release &amp; benchmark note, December 9, 2026.</p>
+    <p><a href="/releases/v5-8-5/">ALDRISE Engine V5.8.5: Breaking the 273 GB/s wall</a>. Architecture paper and technical report, December 8, 2026.</p>
 
   </main>
 

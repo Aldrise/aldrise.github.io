@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ALDRISE — Aldridge Research in Intelligent Systems Engineering</title>
-  <meta name="description" content="ALDRISE Engine V5.8.5 runs Qwen4-35B-A3B at 309 tok/s cold code and 1,846 tok/s repository edits across 1M context in 39.10 GiB on one NVIDIA DGX Spark.">
+  <meta name="description" content="ALDRISE Engine V5.9 sweeps #1 on SparkModelBench (96.7/100, 7,975 tok/s 32K prefill) and runs Qwen4-35B-A3B at 309 tok/s cold code and 1,846 tok/s repository edits across 1M context in 39.10 GiB on one NVIDIA DGX Spark.">
   <link rel="canonical" href="https://aldrise.com/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -13,13 +13,13 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ALDRISE">
   <meta property="og:title" content="ALDRISE — Aldridge Research in Intelligent Systems Engineering">
-  <meta property="og:description" content="ALDRISE Engine V5.8.5 runs Qwen4-35B-A3B at 309 tok/s cold code and 1,846 tok/s repository edits across 1M context in 39.10 GiB on one NVIDIA DGX Spark.">
+  <meta property="og:description" content="ALDRISE Engine V5.9 sweeps #1 on SparkModelBench (96.7/100, 7,975 tok/s 32K prefill) and runs Qwen4-35B-A3B at 309 tok/s cold code and 1,846 tok/s repository edits across 1M context in 39.10 GiB on one NVIDIA DGX Spark.">
   <meta property="og:url" content="https://aldrise.com/">
   <meta property="og:image" content="https://aldrise.com/assets/og-v585.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="ALDRISE — Aldridge Research in Intelligent Systems Engineering">
-  <meta name="twitter:description" content="ALDRISE Engine V5.8.5 runs Qwen4-35B-A3B at 309 tok/s cold code and 1,846 tok/s repository edits across 1M context in 39.10 GiB on one NVIDIA DGX Spark.">
+  <meta name="twitter:description" content="ALDRISE Engine V5.9 sweeps #1 on SparkModelBench (96.7/100, 7,975 tok/s 32K prefill) and runs Qwen4-35B-A3B at 309 tok/s cold code and 1,846 tok/s repository edits across 1M context in 39.10 GiB on one NVIDIA DGX Spark.">
   <meta name="twitter:image" content="https://aldrise.com/assets/og-v585.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,7 +58,7 @@
           <tbody>
             <tr><td><strong>ALDRISE</strong></td><td>Research organization</td></tr>
             <tr><td><strong>ALDRISE Engine</strong></td><td>C++17 / CUDA inference engine &amp; execution runtime</td></tr>
-            <tr><td><strong>V5.8.5</strong></td><td>Current engine release (<a href="/releases/v5-8-5/">technical report</a>)</td></tr>
+            <tr><td><strong>V5.9</strong></td><td>Current engine release (<a href="/releases/v5-9/">V5.9 release note</a> &middot; <a href="/releases/v5-8-5/">V5.8.5 report</a>)</td></tr>
             <tr><td><strong>Qwen4-35B-A3B-ALDRISE-SM121</strong></td><td>30.5 GiB model weight &amp; drafter distribution (<a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121" target="_blank" rel="noopener">HF</a>)</td></tr>
             <tr><td><strong>ALDRISE QuickGate</strong></td><td>8-gate correctness, streaming &amp; speed harness</td></tr>
           </tbody>
@@ -66,29 +66,34 @@
       </div>
     </div>
 
-    <h2>Latest release &mdash; <a href="/releases/v5-8-5/">ALDRISE Engine V5.8.5: Breaking the 273 GB/s wall</a></h2>
-    <p>Running <code>Qwen4-35B-A3B-ALDRISE-SM121</code> (26.16 GiB quantized target + 2.70 GiB <code>Q4-DSpark-16</code> drafter = 28.86 GiB resident weights, 39.10 GiB total at full 1M context) on a single NVIDIA DGX Spark (<code>GB10</code>, <code>sm_121a</code>, TP=1), <strong>ALDRISE Engine V5.8.5</strong> delivers 309.4 tok/s on cold code generation and 1,539&ndash;1,846 tok/s on high-overlap repository edits under exact (<code>0-TV</code>) verification with respect to the quantized target distribution.</p>
+    <h2>Latest release &mdash; <a href="/releases/v5-9/">ALDRISE Engine V5.9: #1 on SparkModelBench (96.7/100) &amp; 7,975 tok/s cold prefill</a></h2>
+    <p>Running <code>Qwen4-35B-A3B-ALDRISE-SM121</code> (26.16 GiB quantized target + 2.70 GiB <code>Q4-DSpark-16</code> drafter = 28.86 GiB resident weights, 39.10 GiB total at full 1M context) on a single NVIDIA DGX Spark (<code>GB10</code>, <code>sm_121a</code>, TP=1), <strong>ALDRISE Engine V5.9</strong> achieves a 1.59&times; prefill speedup (7,065&ndash;7,975 tok/s cold across 8K&ndash;262K, 0.02 s / 1.89M tok/s warm replay at 32K) and sweeps #1 across every speed and fidelity pillar on <a href="https://github.com/Enntity/sparkmodelbench" target="_blank" rel="noopener">SparkModelBench</a> (<strong>96.7 / 100.0 SparkIndex</strong>, perfect 75.0 / 75.0 across all five speed &amp; fidelity pillars, <code>CALIBRATED</code> +0.0086 32K &Delta;NLL, 24/24 2-hop needles), while preserving 309.4 tok/s cold code generation and 1,539&ndash;1,846 tok/s repository edits under exact (<code>0-TV</code>) verification.</p>
 
     <div class="table-wrap">
-      <div class="table-caption"><strong>Table 2.</strong> Single-Spark ALDRISE Engine V5.8.5 results by workload regime (1&times; DGX Spark, TP=1, 28.86 GiB resident weights).</div>
+      <div class="table-caption"><strong>Table 2.</strong> Single-Spark ALDRISE Engine V5.9 results by workload regime (1&times; DGX Spark, TP=1, 28.86 GiB resident weights).</div>
       <table class="booktabs">
         <thead>
           <tr>
             <th>Workload Regime &amp; Benchmark</th>
-            <th>Measured Quality (pass@1)</th>
+            <th>Measured Quality / Fidelity</th>
             <th class="num">1&times; Spark Throughput</th>
           </tr>
         </thead>
         <tbody>
           <tr>
+            <td><strong>SparkModelBench (7-lane suite):</strong> Quality, 2-hop needles, NLL, C4, prefill, decode, C8</td>
+            <td><strong>96.7 / 100.0 (#1)</strong> &middot; <code>CALIBRATED</code> (+0.0086 32K &Delta;NLL, 24/24 needles, 15/15 gates)</td>
+            <td class="num"><strong>7,975 tok/s</strong> 32K pf &middot; <strong>17.17 s</strong> C4 &middot; <strong>433.6</strong> C8</td>
+          </tr>
+          <tr>
             <td><strong>Cold generation (0% source overlap):</strong> 37 Python/C++20/JS tasks</td>
             <td>100% structural pass (<code>Q4-DSpark-16</code>)</td>
-            <td class="num"><strong>309.4 tok/s</strong> (327.2 C++20)</td>
+            <td class="num"><strong>309.4 tok/s</strong> (327.2 C++20; 228.6 RigMark)</td>
           </tr>
           <tr>
             <td><strong>Cold prose generation (0% source overlap):</strong> Literary essays &amp; technical memos</td>
             <td>0-TV exact w.r.t. quantized target (T=0.60, dynamic 96K sub-vocab)</td>
-            <td class="num"><strong>134.5 tok/s</strong> (127.8&ndash;144.6)</td>
+            <td class="num"><strong>134.5 tok/s</strong> (121.2 RigMark T=0)</td>
           </tr>
           <tr>
             <td><strong>Cold generation:</strong> HumanEval / EvalPlus HumanEval+ (164 tasks)</td>
@@ -116,9 +121,9 @@
             <td class="num"><strong>1,539&ndash;1,846 tok/s</strong></td>
           </tr>
           <tr>
-            <td><strong>1,000,000-token context capacity:</strong> 10.18 GiB KV+QSA + 0.06 GiB GDN</td>
-            <td>Verbatim 1M passcode retrieval (addressing check)</td>
-            <td class="num"><strong>2,804 tok/s</strong> prefill / <strong>122.2 tok/s</strong> decode</td>
+            <td><strong>Long-context prefill &amp; 1M capacity:</strong> 10.18 GiB KV+QSA + 0.06 GiB GDN</td>
+            <td>0 cached tokens (cold) / 1.89M&ndash;7.89M tok/s warm replay; 1M passcode check</td>
+            <td class="num"><strong>7,065&ndash;7,975 tok/s</strong> (8K&ndash;262K) / <strong>122.2 tok/s</strong> @ 1M</td>
           </tr>
           <tr>
             <td><strong>Multi-stream serving:</strong> 64 concurrent requests (<code>MAX_BATCH=64</code>)</td>
@@ -129,7 +134,7 @@
       </table>
     </div>
 
-    <p><a href="/releases/v5-8-5/"><strong>Read the ALDRISE Engine V5.8.5 technical report &rarr;</strong></a> &nbsp;&middot;&nbsp; <a href="/open-source/">3-command DGX Spark quickstart &rarr;</a> &nbsp;&middot;&nbsp; <a href="https://github.com/Aldrise/aldrise-qwen4-spark" target="_blank" rel="noopener">GitHub repository &rarr;</a></p>
+    <p><a href="/releases/v5-9/"><strong>Read the ALDRISE Engine V5.9 release &amp; SparkModelBench report &rarr;</strong></a> &nbsp;&middot;&nbsp; <a href="/releases/v5-8-5/">V5.8.5 full architecture paper &rarr;</a> &nbsp;&middot;&nbsp; <a href="/open-source/">3-command DGX Spark quickstart &rarr;</a></p>
 
   </main>
 
