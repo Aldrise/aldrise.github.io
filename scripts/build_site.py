@@ -53,12 +53,12 @@ def render_page(*, active: str, title: str, description: str, canonical_path: st
   <meta property="og:title" content="{full_title}">
   <meta property="og:description" content="{description}">
   <meta property="og:url" content="{canonical}">
-  <meta property="og:image" content="{BASE_URL}/assets/og-v585.png">
+  <meta property="og:image" content="{BASE_URL}/assets/{'og-v585.png' if canonical_path == '/releases/v5-8-5/' else 'og-v59.png'}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="{full_title}">
   <meta name="twitter:description" content="{description}">
-  <meta name="twitter:image" content="{BASE_URL}/assets/og-v585.png">
+  <meta name="twitter:image" content="{BASE_URL}/assets/{'og-v585.png' if canonical_path == '/releases/v5-8-5/' else 'og-v59.png'}">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
