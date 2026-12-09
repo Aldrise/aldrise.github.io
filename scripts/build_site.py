@@ -126,7 +126,7 @@ HOME_BODY = """    <h1 class="page-title">Aldridge Research in Intelligent Syste
           <tbody>
             <tr><td><strong>ALDRISE</strong></td><td>Research organization</td></tr>
             <tr><td><strong>ALDRISE Engine</strong></td><td>C++17 / CUDA inference engine &amp; execution runtime</td></tr>
-            <tr><td><strong>V5.9</strong></td><td>Current engine release (<a href="/releases/v5-9/">V5.9 release note</a> &middot; <a href="/releases/v5-8-5/">V5.8.5 report</a>)</td></tr>
+            <tr><td><strong>V5.9.1</strong></td><td>Current engine release (<a href="/releases/v5-9/">V5.9.1 release note</a> &middot; <a href="/releases/v5-8-5/">V5.8.5 report</a>)</td></tr>
             <tr><td><strong>Qwen4-35B-A3B-ALDRISE-SM121</strong></td><td>30.5 GiB model weight &amp; drafter distribution (<a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121" target="_blank" rel="noopener">HF</a>)</td></tr>
             <tr><td><strong>ALDRISE QuickGate</strong></td><td>8-gate correctness, streaming &amp; speed harness</td></tr>
           </tbody>
@@ -134,11 +134,11 @@ HOME_BODY = """    <h1 class="page-title">Aldridge Research in Intelligent Syste
       </div>
     </div>
 
-    <h2>Latest release &mdash; <a href="/releases/v5-9/">ALDRISE Engine V5.9: #1 on SparkModelBench (96.7/100) &amp; 7,975 tok/s cold prefill</a></h2>
-    <p>Running <code>Qwen4-35B-A3B-ALDRISE-SM121</code> (26.16 GiB quantized target + 2.70 GiB <code>Q4-DSpark-16</code> drafter = 28.86 GiB resident weights, 39.10 GiB total at full 1M context) on a single NVIDIA DGX Spark (<code>GB10</code>, <code>sm_121a</code>, TP=1), <strong>ALDRISE Engine V5.9</strong> achieves a 1.59&times; prefill speedup (7,065&ndash;7,975 tok/s cold across 8K&ndash;262K, 0.02 s / 1.89M tok/s warm replay at 32K) and sweeps #1 across every speed and fidelity pillar on <a href="https://github.com/Enntity/sparkmodelbench" target="_blank" rel="noopener">SparkModelBench</a> (<strong>96.7 / 100.0 SparkIndex</strong>, perfect 75.0 / 75.0 across all five speed &amp; fidelity pillars, <code>CALIBRATED</code> +0.0086 32K &Delta;NLL, 24/24 2-hop needles), while preserving 309.4 tok/s cold code generation and 1,539&ndash;1,846 tok/s repository edits under exact (<code>0-TV</code>) verification.</p>
+    <h2>Latest release &mdash; <a href="/releases/v5-9/">ALDRISE Engine V5.9.1: #1 on SparkModelBench (96.7/100), 7,975 tok/s prefill &amp; 2,013 tok/s 64-stream serving</a></h2>
+    <p>Running <code>Qwen4-35B-A3B-ALDRISE-SM121</code> (26.16 GiB quantized target + 2.70 GiB <code>Q4-DSpark-16</code> drafter = 28.86 GiB resident weights, 39.10 GiB total at full 1M context) on a single NVIDIA DGX Spark (<code>GB10</code>, <code>sm_121a</code>, TP=1), <strong>ALDRISE Engine V5.9.1</strong> achieves a 1.59&times; prefill speedup (7,065&ndash;7,975 tok/s cold across 8K&ndash;262K, 0.02 s / 1.89M tok/s warm replay at 32K), crosses <strong>2,013.3 tok/s</strong> aggregate decode across 64 concurrent streams (1,510.4 tok/s E2E wall), and sweeps #1 across every speed and fidelity pillar on <a href="https://github.com/Enntity/sparkmodelbench" target="_blank" rel="noopener">SparkModelBench</a> (<strong>96.7 / 100.0 SparkIndex</strong>, perfect 75.0 / 75.0 across all five speed &amp; fidelity pillars, <code>CALIBRATED</code> +0.0086 32K &Delta;NLL, 24/24 2-hop needles), while preserving 309.4 tok/s cold code generation and 1,539&ndash;1,846 tok/s repository edits under exact (<code>0-TV</code>) verification.</p>
 
     <div class="table-wrap">
-      <div class="table-caption"><strong>Table 2.</strong> Single-Spark ALDRISE Engine V5.9 results by workload regime (1&times; DGX Spark, TP=1, 28.86 GiB resident weights).</div>
+      <div class="table-caption"><strong>Table 2.</strong> Single-Spark ALDRISE Engine V5.9.1 results by workload regime (1&times; DGX Spark, TP=1, 28.86 GiB resident weights).</div>
       <table class="booktabs">
         <thead>
           <tr>
@@ -196,13 +196,13 @@ HOME_BODY = """    <h1 class="page-title">Aldridge Research in Intelligent Syste
           <tr>
             <td><strong>Multi-stream serving:</strong> 64 concurrent requests (<code>MAX_BATCH=64</code>)</td>
             <td>Independent per-stream state &amp; sampling</td>
-            <td class="num"><strong>1,895.6 tok/s</strong> decode (1,433.7 E2E)</td>
+            <td class="num"><strong>2,013.3 tok/s</strong> decode (1,510.4 E2E)</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <p><a href="/releases/v5-9/"><strong>Read the ALDRISE Engine V5.9 release &amp; SparkModelBench report &rarr;</strong></a> &nbsp;&middot;&nbsp; <a href="/releases/v5-8-5/">V5.8.5 full architecture paper &rarr;</a> &nbsp;&middot;&nbsp; <a href="/open-source/">3-command DGX Spark quickstart &rarr;</a></p>
+    <p><a href="/releases/v5-9/"><strong>Read the ALDRISE Engine V5.9.1 release &amp; SparkModelBench report &rarr;</strong></a> &nbsp;&middot;&nbsp; <a href="/releases/v5-8-5/">V5.8.5 full architecture paper &rarr;</a> &nbsp;&middot;&nbsp; <a href="/open-source/">3-command DGX Spark quickstart &rarr;</a></p>
 """
 
 # ---------------------------------------------------------------------------
@@ -299,7 +299,7 @@ RESEARCH_BODY = """    <h1 class="page-title">Research</h1>
     </div>
 
     <h2>Publications</h2>
-    <p><a href="/releases/v5-9/">ALDRISE Engine V5.9: #1 on SparkModelBench (96.7/100) &amp; 7,975 tok/s L2-resident prefill</a>. Release &amp; benchmark note, December 9, 2026.</p>
+    <p><a href="/releases/v5-9/">ALDRISE Engine V5.9.1: #1 on SparkModelBench (96.7/100), 7,975 tok/s prefill &amp; 2,013 tok/s 64-stream serving</a>. Release &amp; benchmark note, December 9, 2026.</p>
     <p><a href="/releases/v5-8-5/">ALDRISE Engine V5.8.5: Breaking the 273 GB/s wall</a>. Architecture paper and technical report, December 8, 2026.</p>
 """
 
@@ -311,9 +311,9 @@ RELEASES_BODY = """    <h1 class="page-title">Releases</h1>
 
     <hr class="section-rule">
     <div class="eyebrow-date">December 9, 2026 &middot; ALDRISE Engine Release &amp; Benchmark Report</div>
-    <h2 style="margin-top:4px;"><a href="/releases/v5-9/">ALDRISE Engine V5.9: #1 on SparkModelBench (96.7/100) &amp; 7,975 tok/s L2-resident prefill</a></h2>
-    <p>Release <strong>V5.9</strong> (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v5.9.0" target="_blank" rel="noopener"><code>v5.9.0</code></a>) accelerates 40-layer prefill by <strong>1.59&times;</strong> on GB10 (7,065&ndash;7,975 tok/s cold across 8K&ndash;262K, 0.02 s / 1.89M tok/s warm replay at 32K), tightens 32K teacher-forced distribution drift to <strong>+0.0086 &Delta;NLL</strong> via fused in-SMEM FP16 Hadamard-64 rotation, adds exact BF16 <code>lm_head</code> FP64 prompt logprobs and <code>POST /tokenize</code>, and sweeps <strong>#1</strong> across every speed and fidelity pillar on <a href="https://github.com/Enntity/sparkmodelbench" target="_blank" rel="noopener">SparkModelBench</a> (<strong>96.7 / 100.0 SparkIndex</strong>, 75.0 / 75.0 across all five speed &amp; fidelity pillars).</p>
-    <p><a href="/releases/v5-9/"><strong>Read the V5.9 release &amp; SparkModelBench report &rarr;</strong></a> &nbsp;&middot;&nbsp; <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v5.9.0" target="_blank" rel="noopener">GitHub tag <code>v5.9.0</code> &rarr;</a></p>
+    <h2 style="margin-top:4px;"><a href="/releases/v5-9/">ALDRISE Engine V5.9.1: #1 on SparkModelBench (96.7/100), 7,975 tok/s prefill &amp; 2,013 tok/s 64-stream serving</a></h2>
+    <p>Release <strong>V5.9.1</strong> (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v5.9.1" target="_blank" rel="noopener"><code>v5.9.1</code></a>) accelerates 40-layer prefill by <strong>1.59&times;</strong> on GB10 (7,065&ndash;7,975 tok/s cold across 8K&ndash;262K, 0.02 s / 1.89M tok/s warm replay at 32K), lifts 64-stream continuous batching to <strong>2,013.3 tok/s</strong> aggregate decode (1,510.4 tok/s E2E wall), tightens 32K teacher-forced distribution drift to <strong>+0.0086 &Delta;NLL</strong> via fused in-SMEM FP16 Hadamard-64 rotation, adds exact BF16 <code>lm_head</code> FP64 prompt logprobs and <code>POST /tokenize</code>, and sweeps <strong>#1</strong> across every speed and fidelity pillar on <a href="https://github.com/Enntity/sparkmodelbench" target="_blank" rel="noopener">SparkModelBench</a> (<strong>96.7 / 100.0 SparkIndex</strong>, 75.0 / 75.0 across all five speed &amp; fidelity pillars).</p>
+    <p><a href="/releases/v5-9/"><strong>Read the V5.9.1 release &amp; SparkModelBench report &rarr;</strong></a> &nbsp;&middot;&nbsp; <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v5.9.1" target="_blank" rel="noopener">GitHub tag <code>v5.9.1</code> &rarr;</a></p>
 
     <hr class="section-rule">
     <div class="eyebrow-date">December 8, 2026 &middot; ALDRISE Engine Architecture Paper</div>
@@ -1043,12 +1043,12 @@ python3 eval/aldrise_quickgate.py --url http://127.0.0.1:8014 --quick</code></pr
 # ---------------------------------------------------------------------------
 # Page 4B: V5.9 Release & SparkModelBench Report (/releases/v5-9/)
 # ---------------------------------------------------------------------------
-REPORT_V59_BODY = r"""    <div class="eyebrow-date">Dec 9 &middot; ALDRISE Engine V5.9 Release &amp; Benchmark Report</div>
-    <h1 class="article-title">ALDRISE Engine V5.9: #1 on SparkModelBench (96.7/100) &amp; 7,975 tok/s L2-Resident Prefill</h1>
-    <p class="page-deck">A 1.59&times; prefill speedup across 8K&ndash;262K tokens (88.7% of GB10&rsquo;s 273 GB/s LPDDR5x MoE weight-pin ceiling), fused in-SMEM FP16 Hadamard-64 rotation (+0.0086 32K &Delta;NLL), and a perfect 75.0 / 75.0 speed &amp; fidelity score on SparkModelBench—with zero regression to V5.8.5&rsquo;s 309.4 tok/s cold code and 1,846 tok/s repository edits.</p>
+REPORT_V59_BODY = r"""    <div class="eyebrow-date">Dec 9 &middot; ALDRISE Engine V5.9.1 Release &amp; Benchmark Report</div>
+    <h1 class="article-title">ALDRISE Engine V5.9.1: #1 on SparkModelBench (96.7/100), 7,975 tok/s Prefill &amp; 2,013 tok/s 64-Stream Serving</h1>
+    <p class="page-deck">A 1.59&times; prefill speedup across 8K&ndash;262K tokens (88.7% of GB10&rsquo;s 273 GB/s LPDDR5x MoE weight-pin ceiling), 2,013.3 tok/s aggregate decode across 64 concurrent streams, fused in-SMEM FP16 Hadamard-64 rotation (+0.0086 32K &Delta;NLL), and a perfect 75.0 / 75.0 speed &amp; fidelity score on SparkModelBench—with zero regression to V5.8.5&rsquo;s 309.4 tok/s cold code and 1,846 tok/s repository edits.</p>
 
     <div class="article-meta-bar">
-      <span><strong>ALDRISE Engine (V5.9):</strong> <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v5.9.0" target="_blank" rel="noopener">Aldrise/aldrise-qwen4-spark @ v5.9.0</a></span>
+      <span><strong>ALDRISE Engine (V5.9.1):</strong> <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v5.9.1" target="_blank" rel="noopener">Aldrise/aldrise-qwen4-spark @ v5.9.1</a></span>
       <span><strong>Weights (30.5 GiB):</strong> <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121" target="_blank" rel="noopener">Qwen4-35B-A3B-ALDRISE-SM121</a></span>
       <span><strong>Base Architecture:</strong> <a href="/releases/v5-8-5/">V5.8.5 Paper</a></span>
     </div>
@@ -1167,9 +1167,10 @@ REPORT_V59_BODY = r"""    <div class="eyebrow-date">Dec 9 &middot; ALDRISE Engin
       <li><strong>Negative result — Static L2 persistence carving:</strong> Calling <code>cudaDeviceSetLimit(cudaLimitPersistingL2CacheSize, 18 MiB)</code> permanently removes ~18 MiB from GB10&rsquo;s 24 MiB set-associative L2 for the entire CUDA context even after resetting the stream window to zero, starving <code>cuBLASLt</code> dense GEMMs (61 ms &rarr; 190 ms on GDN projections; 108 ms &rarr; 235 ms on HC). Leaving persisting L2 carving at 0 bytes and relying on <code>prefill_chunk = 4096</code> + PTX <code>evict_first</code> cache hints on streaming weights preserved full <code>cuBLASLt</code> speed.</li>
     </ul>
 
-    <h2>3. Zero Decode Regression &amp; OpenAI / llama.cpp API Additions</h2>
-    <p>All <code>M &le; 64</code> single-stream speculative verification kernels (<code>Q4-DSpark-16</code> dynamic 96K sub-vocab + <code>Dual-SAM v2.1</code>) are unchanged from V5.8.5, preserving 309.4 tok/s cold code generation, 134.5 tok/s cold English prose, and 1,539&ndash;1,846 tok/s repository edits. V5.9 also resolves community issues <a href="https://github.com/Aldrise/aldrise-qwen4-spark/issues/1" target="_blank" rel="noopener">#1</a>, <a href="https://github.com/Aldrise/aldrise-qwen4-spark/issues/2" target="_blank" rel="noopener">#2</a>, and <a href="https://github.com/Aldrise/aldrise-qwen4-spark/issues/3" target="_blank" rel="noopener">#3</a> (thanks to Robert Munn / <code>@Shoestring_Lab</code>):</p>
+    <h2>3. 2,013.3 tok/s 64-Stream Continuous Batching (V5.9.1) &amp; OpenAI / llama.cpp API Additions</h2>
+    <p>All <code>M &le; 64</code> single-stream speculative verification kernels (<code>Q4-DSpark-16</code> dynamic 96K sub-vocab + <code>Dual-SAM v2.1</code>) are unchanged from V5.8.5, preserving 309.4 tok/s cold code generation, 134.5 tok/s cold English prose, and 1,539&ndash;1,846 tok/s repository edits. Hotfix <strong>V5.9.1</strong> (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v5.9.1" target="_blank" rel="noopener"><code>v5.9.1</code></a>) also accelerates 64-stream continuous-batched serving past 2,000 tok/s on a single Spark and resolves community issues <a href="https://github.com/Aldrise/aldrise-qwen4-spark/issues/1" target="_blank" rel="noopener">#1</a>, <a href="https://github.com/Aldrise/aldrise-qwen4-spark/issues/2" target="_blank" rel="noopener">#2</a>, and <a href="https://github.com/Aldrise/aldrise-qwen4-spark/issues/3" target="_blank" rel="noopener">#3</a> (thanks to Robert Munn / <code>@Shoestring_Lab</code>):</p>
     <ul>
+      <li><strong>2,013.3 tok/s 64-stream serving (1,510.4 tok/s E2E wall, +6.2% vs. V5.8.5):</strong> Restricting <code>PF64_8W</code> (<code>M_TILE = 64</code>) strictly to single-request prefill (<code>batch_B &le; 1</code>, <code>M &ge; 512</code>), defaulting multi-stream continuous batching (<code>batch_B &gt; 1</code>, <code>M &le; 384</code>) to <code>M_TILE = 16</code> to eliminate MMA row-padding across tail drain, and keeping <code>h_buf</code> L2-resident for <code>M &le; 512</code> inside V5.9&rsquo;s fused <code>HC + Group-RMSNorm + FP8 + next_winj</code> transition kernel cut graphed <code>B = 64</code> step latency to 91.4&ndash;93.7 ms on the default 28.86 GiB 3.25-bpw Hadamard-64 QTIP stack (automatically enabling <code>--gdn-state-int8 --qsa-k-bf16</code> for <code>MAX_BATCH &ge; 16</code> in <code>scripts/serve_tp1.sh</code>).</li>
       <li><strong>Teacher-forced prompt logprobs on <code>/v1/completions</code>:</strong> Exact BF16 <code>lm_head</code> evaluation with FP64 log-sum-exp accumulation for <code>echo=true, logprobs=1</code> and <code>prompt_logprobs=0</code> (returning HTTP 501 for <code>prompt_logprobs &gt; 0</code> and HTTP 400 for invalid values).</li>
       <li><strong><code>POST /tokenize</code> compatibility:</strong> Accepts both OpenAI <code>prompt</code> and <code>llama.cpp</code> <code>content</code> / <code>add_special</code> aliases, returning token IDs alongside <code>count</code>, <code>n_tokens</code>, and <code>max_model_len</code>.</li>
       <li><strong>Container &amp; startup hardening:</strong> Bundles <code>jinja2</code> in the minimal runtime Docker stage and validates <code>${MODEL_DIR}/base_dense_bf16</code> pre-flight in <code>scripts/serve_tp1.sh</code>.</li>
@@ -1183,7 +1184,7 @@ OPENSOURCE_BODY = """    <h1 class="page-title">Open source</h1>
     <p class="page-deck">ALDRISE Engine, model-specific weight distributions, and ALDRISE QuickGate, released under Apache-2.0.</p>
 
     <div class="table-wrap">
-      <div class="table-caption"><strong>Table 1.</strong> Published components for ALDRISE Engine V5.9.</div>
+      <div class="table-caption"><strong>Table 1.</strong> Published components for ALDRISE Engine V5.9.1.</div>
       <table class="booktabs">
         <thead>
           <tr>
@@ -1194,8 +1195,8 @@ OPENSOURCE_BODY = """    <h1 class="page-title">Open source</h1>
         </thead>
         <tbody>
           <tr>
-            <td><strong>ALDRISE Engine</strong><br>(Release <code>V5.9</code>)</td>
-            <td><a href="https://github.com/Aldrise/aldrise-qwen4-spark" target="_blank" rel="noopener">Aldrise/aldrise-qwen4-spark</a> (GitHub) &mdash; Standalone C++17 and CUDA 13 execution engine (7,975 tok/s 32K prefill, 309.4 tok/s cold code, #1 SparkModelBench 96.7/100), zero-PyTorch OpenAI-compatible SSE server, Docker build scripts, and <strong>ALDRISE QuickGate</strong> (<code>eval/aldrise_quickgate.py</code>).</td>
+            <td><strong>ALDRISE Engine</strong><br>(Release <code>V5.9.1</code>)</td>
+            <td><a href="https://github.com/Aldrise/aldrise-qwen4-spark" target="_blank" rel="noopener">Aldrise/aldrise-qwen4-spark</a> (GitHub) &mdash; Standalone C++17 and CUDA 13 execution engine (7,975 tok/s 32K prefill, 2,013.3 tok/s 64-stream decode, 309.4 tok/s cold code, #1 SparkModelBench 96.7/100), zero-PyTorch OpenAI-compatible SSE server, Docker build scripts, and <strong>ALDRISE QuickGate</strong> (<code>eval/aldrise_quickgate.py</code>).</td>
             <td class="num">~2.5 MB</td>
           </tr>
           <tr>
@@ -1355,12 +1356,12 @@ NOTFOUND_BODY = """    <h1 class="page-title">Page not found</h1>
 """
 
 PAGES = [
-    ("index.html",                "",            "ALDRISE — Aldridge Research in Intelligent Systems Engineering", "ALDRISE Engine V5.9 sweeps #1 on SparkModelBench (96.7/100, 7,975 tok/s 32K prefill) and runs Qwen4-35B-A3B at 309 tok/s cold code and 1,846 tok/s repository edits across 1M context in 39.10 GiB on one NVIDIA DGX Spark.", "/", "page-wrap", False, HOME_BODY),
+    ("index.html",                "",            "ALDRISE — Aldridge Research in Intelligent Systems Engineering", "ALDRISE Engine V5.9.1 sweeps #1 on SparkModelBench (96.7/100, 7,975 tok/s 32K prefill) and runs Qwen4-35B-A3B at 309 tok/s cold code, 1,846 tok/s repository edits, and 2,013 tok/s across 64 concurrent streams in 39.10 GiB on one NVIDIA DGX Spark.", "/", "page-wrap", False, HOME_BODY),
     ("research/index.html",       "research",    "Research — ALDRISE", "How we work, what we measure, and what we threw away. ALDRISE Engine bare-metal inference, quantization, and exact speculative decoding on NVIDIA DGX Spark.", "/research/", "page-wrap", False, RESEARCH_BODY),
     ("releases/index.html",       "releases",    "Releases — ALDRISE", "ALDRISE Engine releases, model-specific weight distributions, and technical reports.", "/releases/", "page-wrap", False, RELEASES_BODY),
-    ("releases/v5-9/index.html",  "releases",    "ALDRISE Engine V5.9: #1 on SparkModelBench (96.7/100) & 7,975 tok/s Prefill — ALDRISE", "ALDRISE Engine V5.9 achieves 96.7/100 (#1) on SparkModelBench with 75.0/75.0 speed & fidelity, 7,975 tok/s 32K cold prefill, +0.0086 32K delta-NLL, and 309.4 tok/s cold code on one NVIDIA DGX Spark.", "/releases/v5-9/", "article-wrap", True, REPORT_V59_BODY),
+    ("releases/v5-9/index.html",  "releases",    "ALDRISE Engine V5.9.1: #1 on SparkModelBench (96.7/100), 7,975 tok/s Prefill & 2,013 tok/s 64-Stream Serving — ALDRISE", "ALDRISE Engine V5.9.1 achieves 96.7/100 (#1) on SparkModelBench with 75.0/75.0 speed & fidelity, 7,975 tok/s 32K cold prefill, 2,013.3 tok/s 64-stream serving, +0.0086 32K delta-NLL, and 309.4 tok/s cold code on one NVIDIA DGX Spark.", "/releases/v5-9/", "article-wrap", True, REPORT_V59_BODY),
     ("releases/v5-8-5/index.html","releases",    "ALDRISE Engine V5.8.5: Breaking the 273 GB/s wall — ALDRISE", "309 tok/s cold code, 1,846 tok/s repository edits, and a native 1M-token context pool for Qwen4-35B-A3B in 39.10 GiB on one NVIDIA DGX Spark.", "/releases/v5-8-5/", "article-wrap", True, REPORT_V585_BODY),
-    ("open-source/index.html",    "open-source", "Open source — ALDRISE", "Apache-2.0 ALDRISE Engine V5.9, 30.5 GiB Qwen4-35B-A3B-ALDRISE-SM121 weight distribution, and ALDRISE QuickGate validation framework.", "/open-source/", "article-wrap", False, OPENSOURCE_BODY),
+    ("open-source/index.html",    "open-source", "Open source — ALDRISE", "Apache-2.0 ALDRISE Engine V5.9.1, 30.5 GiB Qwen4-35B-A3B-ALDRISE-SM121 weight distribution, and ALDRISE QuickGate validation framework.", "/open-source/", "article-wrap", False, OPENSOURCE_BODY),
     ("about/index.html",          "about",       "About ALDRISE", "Aldridge Research in Intelligent Systems Engineering — independent AI systems research founded by Robert Aldridge.", "/about/", "page-wrap", False, ABOUT_BODY),
     ("contact/index.html",        "contact",     "Contact — ALDRISE", "Contact Aldridge Research in Intelligent Systems Engineering (ALDRISE).", "/contact/", "page-wrap", False, CONTACT_BODY),
     ("404.html",                  "",            "404 — ALDRISE", "Page not found on aldrise.com.", "/404.html", "page-wrap", False, NOTFOUND_BODY),
