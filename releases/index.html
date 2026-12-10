@@ -15,12 +15,12 @@
   <meta property="og:title" content="Releases — ALDRISE">
   <meta property="og:description" content="ALDRISE Engine releases, model-specific weight distributions, and technical reports.">
   <meta property="og:url" content="https://aldrise.com/releases/">
-  <meta property="og:image" content="https://aldrise.com/assets/og-v59.png">
+  <meta property="og:image" content="https://aldrise.com/assets/og-v592.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="Releases — ALDRISE">
   <meta name="twitter:description" content="ALDRISE Engine releases, model-specific weight distributions, and technical reports.">
-  <meta name="twitter:image" content="https://aldrise.com/assets/og-v59.png">
+  <meta name="twitter:image" content="https://aldrise.com/assets/og-v592.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,10 +48,10 @@
     <p class="page-deck">ALDRISE Engine releases, model-specific weight distributions, and technical reports.</p>
 
     <hr class="section-rule">
-    <div class="eyebrow-date">December 9, 2026 &middot; ALDRISE Engine Release &amp; Benchmark Report</div>
-    <h2 style="margin-top:4px;"><a href="/releases/v5-9/">ALDRISE Engine V5.9.1: #1 on SparkModelBench (96.7/100), 7,975 tok/s prefill &amp; 2,013 tok/s 64-stream serving</a></h2>
-    <p>Release <strong>V5.9.1</strong> (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v5.9.1" target="_blank" rel="noopener"><code>v5.9.1</code></a>) accelerates 40-layer prefill by <strong>1.59&times;</strong> on GB10 (7,065&ndash;7,975 tok/s cold across 8K&ndash;262K, 0.02 s / 1.89M tok/s warm replay at 32K), lifts 64-stream continuous batching to <strong>2,013.3 tok/s</strong> aggregate decode (1,510.4 tok/s E2E wall), tightens 32K teacher-forced distribution drift to <strong>+0.0086 &Delta;NLL</strong> via fused in-SMEM FP16 Hadamard-64 rotation, adds exact BF16 <code>lm_head</code> FP64 prompt logprobs and <code>POST /tokenize</code>, and sweeps <strong>#1</strong> across every speed and fidelity pillar on <a href="https://github.com/Enntity/sparkmodelbench" target="_blank" rel="noopener">SparkModelBench</a> (<strong>96.7 / 100.0 SparkIndex</strong>, 75.0 / 75.0 across all five speed &amp; fidelity pillars).</p>
-    <p><a href="/releases/v5-9/"><strong>Read the V5.9.1 release &amp; SparkModelBench report &rarr;</strong></a> &nbsp;&middot;&nbsp; <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v5.9.1" target="_blank" rel="noopener">GitHub tag <code>v5.9.1</code> &rarr;</a></p>
+    <div class="eyebrow-date">December 10, 2026 &middot; ALDRISE Engine Release &amp; Benchmark Report</div>
+    <h2 style="margin-top:4px;"><a href="/releases/v5-9/">ALDRISE Engine V5.9.2: #1 on SparkModelBench (96.7/100), 10,113 tok/s 32K prefill, 226.7 ms NVMe cold-reboot restore &amp; built-in Anthropic API</a></h2>
+    <p>Release <strong>V5.9.2</strong> (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v5.9.2" target="_blank" rel="noopener"><code>v5.9.2</code></a>) crosses the <strong>10,000+ tok/s</strong> single-Spark prefill barrier on GB10 (<strong>10,112.5 tok/s</strong> 32K cold prefill in <code>B=1</code> mode, 9,364&ndash;9,992 tok/s cold across 8K&ndash;262K on 7-lane <code>SparkModelBench</code> via optional disaggregated <code>PF128_MXF4</code> hardware NVFP4 prefill), introduces <strong>226.7 ms</strong> 50K cold-reboot NVMe <code>.asnap</code> prefix state restore (220,406 effective tok/s, 28.1&times; faster across container restarts, 100% bit-exact), adds a built-in zero-proxy <strong>Anthropic <code>/v1/messages</code> &amp; <code>/v1/messages/count_tokens</code></strong> SSE gateway for Claude Code CLI, lifts 64-stream continuous batching to <strong>2,030.1 tok/s</strong> decode (1,517.3 E2E), tightens 32K teacher-forced drift to <strong>+0.0071 &Delta;NLL</strong>, and sweeps <strong>#1</strong> across every speed and fidelity pillar on <a href="https://github.com/Enntity/sparkmodelbench" target="_blank" rel="noopener">SparkModelBench</a> (<strong>96.7 / 100.0 SparkIndex</strong>, 75.0 / 75.0 across all five speed &amp; fidelity pillars).</p>
+    <p><a href="/releases/v5-9/"><strong>Read the V5.9.2 release &amp; SparkModelBench report &rarr;</strong></a> &nbsp;&middot;&nbsp; <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v5.9.2" target="_blank" rel="noopener">GitHub tag <code>v5.9.2</code> &rarr;</a></p>
 
     <hr class="section-rule">
     <div class="eyebrow-date">December 8, 2026 &middot; ALDRISE Engine Architecture Paper</div>

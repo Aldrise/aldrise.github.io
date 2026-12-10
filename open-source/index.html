@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Open source — ALDRISE</title>
-  <meta name="description" content="Apache-2.0 ALDRISE Engine V5.9.1, 30.5 GiB Qwen4-35B-A3B-ALDRISE-SM121 weight distribution, and ALDRISE QuickGate validation framework.">
+  <meta name="description" content="Apache-2.0 ALDRISE Engine V5.9.2, 30.5 GiB Qwen4-35B-A3B-ALDRISE-SM121 weight distribution, native OpenAI + Anthropic SSE server, and ALDRISE QuickGate validation framework.">
   <link rel="canonical" href="https://aldrise.com/open-source/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ALDRISE">
   <meta property="og:title" content="Open source — ALDRISE">
-  <meta property="og:description" content="Apache-2.0 ALDRISE Engine V5.9.1, 30.5 GiB Qwen4-35B-A3B-ALDRISE-SM121 weight distribution, and ALDRISE QuickGate validation framework.">
+  <meta property="og:description" content="Apache-2.0 ALDRISE Engine V5.9.2, 30.5 GiB Qwen4-35B-A3B-ALDRISE-SM121 weight distribution, native OpenAI + Anthropic SSE server, and ALDRISE QuickGate validation framework.">
   <meta property="og:url" content="https://aldrise.com/open-source/">
-  <meta property="og:image" content="https://aldrise.com/assets/og-v59.png">
+  <meta property="og:image" content="https://aldrise.com/assets/og-v592.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="Open source — ALDRISE">
-  <meta name="twitter:description" content="Apache-2.0 ALDRISE Engine V5.9.1, 30.5 GiB Qwen4-35B-A3B-ALDRISE-SM121 weight distribution, and ALDRISE QuickGate validation framework.">
-  <meta name="twitter:image" content="https://aldrise.com/assets/og-v59.png">
+  <meta name="twitter:description" content="Apache-2.0 ALDRISE Engine V5.9.2, 30.5 GiB Qwen4-35B-A3B-ALDRISE-SM121 weight distribution, native OpenAI + Anthropic SSE server, and ALDRISE QuickGate validation framework.">
+  <meta name="twitter:image" content="https://aldrise.com/assets/og-v592.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,7 +48,7 @@
     <p class="page-deck">ALDRISE Engine, model-specific weight distributions, and ALDRISE QuickGate, released under Apache-2.0.</p>
 
     <div class="table-wrap">
-      <div class="table-caption"><strong>Table 1.</strong> Published components for ALDRISE Engine V5.9.1.</div>
+      <div class="table-caption"><strong>Table 1.</strong> Published components for ALDRISE Engine V5.9.2.</div>
       <table class="booktabs">
         <thead>
           <tr>
@@ -59,9 +59,9 @@
         </thead>
         <tbody>
           <tr>
-            <td><strong>ALDRISE Engine</strong><br>(Release <code>V5.9.1</code>)</td>
-            <td><a href="https://github.com/Aldrise/aldrise-qwen4-spark" target="_blank" rel="noopener">Aldrise/aldrise-qwen4-spark</a> (GitHub) &mdash; Standalone C++17 and CUDA 13 execution engine (7,975 tok/s 32K prefill, 2,013.3 tok/s 64-stream decode, 309.4 tok/s cold code, #1 SparkModelBench 96.7/100), zero-PyTorch OpenAI-compatible SSE server, Docker build scripts, and <strong>ALDRISE QuickGate</strong> (<code>eval/aldrise_quickgate.py</code>).</td>
-            <td class="num">~2.5 MB</td>
+            <td><strong>ALDRISE Engine</strong><br>(Release <code>V5.9.2</code>)</td>
+            <td><a href="https://github.com/Aldrise/aldrise-qwen4-spark" target="_blank" rel="noopener">Aldrise/aldrise-qwen4-spark</a> (GitHub) &mdash; Standalone C++17 and CUDA 13 execution engine (10,113 tok/s 32K prefill, 226.7 ms 50K NVMe <code>.asnap</code> cold-reboot restore, 2,030.1 tok/s 64-stream decode, 309.4 tok/s cold code, #1 SparkModelBench 96.7/100), zero-PyTorch OpenAI <code>/v1/*</code> + native Anthropic <code>/v1/messages</code> SSE server, Docker build scripts, and <strong>ALDRISE QuickGate</strong> (<code>eval/aldrise_quickgate.py</code>).</td>
+            <td class="num">~2.6 MB</td>
           </tr>
           <tr>
             <td><strong>Weight Distribution</strong><br><code>Qwen4-35B-A3B-ALDRISE-SM121</code></td>
@@ -73,27 +73,27 @@
     </div>
 
     <h2>Run ALDRISE Engine on a DGX Spark</h2>
-    <p>You need one NVIDIA DGX Spark (GB10, <code>sm_121a</code>) with room for the 2.5 GB CUDA 13 build image and the 30.5 GiB (32.4 GB) weight distribution.</p>
+    <p>You need one NVIDIA DGX Spark (GB10, <code>sm_121a</code>) with room for the 2.5 GB CUDA 13 build image and the 30.5 GiB (32.4 GB) core weight distribution (plus +16.9 GiB if enabling optional <code>--with-nvfp4-prefill</code> 10K+ tok/s prefill).</p>
 
     <ol class="step-list">
       <li><strong>Clone the ALDRISE Engine repository.</strong>
         <pre><code>git clone https://github.com/Aldrise/aldrise-qwen4-spark.git
 cd aldrise-qwen4-spark</code></pre>
       </li>
-      <li><strong>Build and download.</strong> Compiles ALDRISE Engine V5.9 for <code>sm_121a</code> and pulls <code>Qwen4-35B-A3B-ALDRISE-SM121</code>.
-        <pre><code>./scripts/setup_and_download.sh</code></pre>
+      <li><strong>Build and download.</strong> Compiles ALDRISE Engine V5.9.2 for <code>sm_121a</code> and pulls <code>Qwen4-35B-A3B-ALDRISE-SM121</code> (append <code>--with-nvfp4-prefill</code> to also pull the disaggregated 10,113 tok/s NVFP4 prefill sidecar).
+        <pre><code>./scripts/setup_and_download.sh --with-nvfp4-prefill</code></pre>
       </li>
-      <li><strong>Start the server.</strong> Launches the 1M-context engine (39.10 GiB total active allocation, 4,096-token L2-resident prefill chunking) with an OpenAI-compatible streaming server on port 8014.
+      <li><strong>Start the server.</strong> Launches the 1M-context engine (auto-enabling <code>--disagg-nvfp4-prefill</code> when present and persistent NVMe <code>.asnap</code> snapshots) with OpenAI <code>/v1/*</code> and Anthropic <code>/v1/messages</code> streaming on port 8014.
         <pre><code>./scripts/serve_tp1.sh</code></pre>
       </li>
-      <li><strong>Validate with ALDRISE QuickGate.</strong> QuickGate runs 8 hardware, determinism, streaming, and abort gates. V5.9 passes all 8 in ~38 seconds on our machine.
-        <pre><code>python3 eval/aldrise_quickgate.py \
-  --url http://127.0.0.1:8014 --quick</code></pre>
+      <li><strong>Validate with ALDRISE QuickGate (or connect Claude Code CLI).</strong> QuickGate runs 8 hardware, determinism, streaming, and abort gates in ~38 seconds; Claude Code connects directly with zero proxy.
+        <pre><code>python3 eval/aldrise_quickgate.py --url http://127.0.0.1:8014 --quick
+ANTHROPIC_BASE_URL=http://127.0.0.1:8014 ANTHROPIC_API_KEY=aldrise claude --model qwen4-35b-a3b</code></pre>
       </li>
     </ol>
 
     <h2>Optional modes</h2>
-    <p>The unified ALDRISE Engine binary carries three opt-in gears. Each one trades something away, so none is on by default.</p>
+    <p>The unified ALDRISE Engine binary carries optional gears for disaggregated 10K+ prefill, cold-reboot NVMe snapshots, recurrent depth, 2-bit high-density batching, and dual-Spark RoCE scale-out.</p>
 
     <div class="table-wrap">
       <div class="table-caption"><strong>Table 2.</strong> Optional gears and when to use them.</div>
@@ -106,6 +106,16 @@ cd aldrise-qwen4-spark</code></pre>
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>--disagg-nvfp4-prefill</code></td>
+            <td>Routes large prefill chunks (<code>M &ge; 3,072</code>) through hardware block-scaled <code>PF128_MXF4</code> NVFP4 MoE (10,112.5 tok/s 32K prefill; 45.80 GiB weights / 56.04 GiB @ 1M) while keeping decode &amp; short turns on 3.25-bpw QTIP.</td>
+            <td>You want 10,000+ tok/s long-context prefill on a 128 GB Spark (auto-enabled by <code>serve_tp1.sh</code> when <code>nvfp4_prefill</code> is downloaded).</td>
+          </tr>
+          <tr>
+            <td><code>--snap-dir PATH</code></td>
+            <td>Persists synchronized GDN + FP8 KV + NVFP4 QSA prefix checkpoints (<code>.asnap</code>) to NVMe, restoring 50K tokens in 226.7 ms across container restarts (100% bit-exact).</td>
+            <td>You serve persistent repositories, system prompts, or Claude Code / OpenAI coding agents across restarts.</td>
+          </tr>
           <tr>
             <td><code>--loop-t3</code></td>
             <td>Loops layers 12&ndash;27 three times for 72 effective layers. Competitive algorithms rise from 63.9% to 72.2% at 130.0 tok/s.</td>
