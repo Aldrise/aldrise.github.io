@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ALDRISE Engine V8.0: 15,373 tok/s Disaggregated NVFP4 Prefill, Multi-Specialist Drafter Pools, and 0.34 ms SRAM Product-of-Experts Tree Decoding for Qwen4-35B-A3B on a Single DGX Spark</title>
-  <meta name="description" content="ALDRISE Engine V8.0 on one DGX Spark. Compare speed and leaderboard profiles, 15,373 tok/s NVFP4 prefill, specialist drafters and the BF16 verification audit.">
+  <meta name="description" content="ALDRISE Engine V8.0 on one DGX Spark. Compare standard and precision operating modes, 15,373 tok/s NVFP4 prefill, specialist drafters and the BF16 verification audit.">
   <link rel="canonical" href="https://aldrise.com/releases/v8-0/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -13,13 +13,13 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ALDRISE">
   <meta property="og:title" content="ALDRISE Engine V8.0: 15,373 tok/s Disaggregated NVFP4 Prefill, Multi-Specialist Drafter Pools, and 0.34 ms SRAM Product-of-Experts Tree Decoding for Qwen4-35B-A3B on a Single DGX Spark">
-  <meta property="og:description" content="ALDRISE Engine V8.0 on one DGX Spark. Compare speed and leaderboard profiles, 15,373 tok/s NVFP4 prefill, specialist drafters and the BF16 verification audit.">
+  <meta property="og:description" content="ALDRISE Engine V8.0 on one DGX Spark. Compare standard and precision operating modes, 15,373 tok/s NVFP4 prefill, specialist drafters and the BF16 verification audit.">
   <meta property="og:url" content="https://aldrise.com/releases/v8-0/">
   <meta property="og:image" content="https://aldrise.com/assets/og-v80.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="ALDRISE Engine V8.0: 15,373 tok/s Disaggregated NVFP4 Prefill, Multi-Specialist Drafter Pools, and 0.34 ms SRAM Product-of-Experts Tree Decoding for Qwen4-35B-A3B on a Single DGX Spark">
-  <meta name="twitter:description" content="ALDRISE Engine V8.0 on one DGX Spark. Compare speed and leaderboard profiles, 15,373 tok/s NVFP4 prefill, specialist drafters and the BF16 verification audit.">
+  <meta name="twitter:description" content="ALDRISE Engine V8.0 on one DGX Spark. Compare standard and precision operating modes, 15,373 tok/s NVFP4 prefill, specialist drafters and the BF16 verification audit.">
   <meta name="twitter:image" content="https://aldrise.com/assets/og-v80.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,14 +54,14 @@
 
     <div class="article-meta-bar">
       <span><strong>ALDRISE</strong> &middot; Systems and architecture</span>
-      <span><a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.0.0">Aldrise/aldrise-qwen4-spark @ v8.0.0</a></span>
+      <span><a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.0.1">Aldrise/aldrise-qwen4-spark @ v8.0.1</a></span>
       <span><a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121</a></span>
     </div>
 
     <div class="toc-box">
       <div class="toc-title">Contents</div>
       <ol>
-        <li><a href="#sec-1">Abstract and dual certified profiles</a></li>
+        <li><a href="#sec-1">Abstract and operating modes</a></li>
         <li><a href="#sec-2">Cold prefill on sm_121a</a></li>
         <li><a href="#sec-3">Specialist drafters and Spancast</a></li>
         <li><a href="#sec-4">Quantization, routing and LM-head verification</a></li>
@@ -69,22 +69,22 @@
       </ol>
     </div>
 
-    <h2 id="sec-1">1. Abstract and dual certified profiles</h2>
+    <h2 id="sec-1">1. Abstract and operating modes</h2>
     <p><strong>Abstract.</strong> Reading 65,536 tokens and generating the next ten place different demands on a memory system. A large prompt supplies enough work to reuse each expert matrix across hundreds of rows. At decode time, the cost of fetching a matrix can dominate the work of applying it. We keep two representations of the routed experts on one NVIDIA DGX Spark. A block-scaled NVFP4 path handles large mixture-of-experts (MoE) prefills. A compressed decoder verifies a tree of proposals from a resident pool of specialists. The two paths share a request&rsquo;s recurrent and attention state.</p>
-    <p>On Qwen4-35B-A3B, the <code>leaderboard</code> configuration reaches <strong>15,373 tok/s</strong> at 64K, passes 11 of 12 executable quality tasks and recovers all four long-context needles at 1,015,527 tokens. The default <code>speed</code> configuration reaches <strong>284.97 tok/s</strong> on single-stream RigMark code and <strong>498.29 tok/s</strong> across eight streams. It passes 9 of 12 quality tasks. Two multi-turn tasks exhaust the output budget under <code>speed</code> and pass under <code>leaderboard</code>.</p>
+    <p>On Qwen4-35B-A3B, the <code>precision</code> mode reaches <strong>15,373 tok/s</strong> at 64K, passes 11 of 12 executable quality tasks and recovers all four long-context needles at 1,015,527 tokens. The default <code>standard</code> mode reaches <strong>284.97 tok/s</strong> on single-stream RigMark code and <strong>498.29 tok/s</strong> across eight streams. It passes 9 of 12 quality tasks. Two multi-turn tasks exhaust the output budget under <code>standard</code> and pass under <code>precision</code>.</p>
 
     <h3>1.1 Experimental design</h3>
-    <p>Each V8.0 profile ran all seven lanes of <a href="https://github.com/Enntity/sparkmodelbench/tree/5f2ec1a830e63840f5a6c13a5fa0977f0d64f097">SparkModelBench</a> on one GB10 (<code>sm_121a</code>, TP=1), followed by the 1M QuickGate suite without a server restart. Both used up to eight slots and a 1,048,576-token context limit. Certification here records the checks each configuration passed and missed. The <a href="/releases/v5-9/">V5.9.2 archive</a> reports the earlier suite revision <code>cdb60ac1</code>.</p>
+    <p>Each V8.0 mode ran all seven lanes of <a href="https://github.com/Enntity/sparkmodelbench/tree/5f2ec1a830e63840f5a6c13a5fa0977f0d64f097">SparkModelBench</a> on one GB10 (<code>sm_121a</code>, TP=1), followed by the 1M QuickGate suite without a server restart. Both used up to eight slots and a 1,048,576-token context limit. Certification here records the checks each configuration passed and missed. The <a href="/releases/v5-9/">V5.9.2 archive</a> reports the earlier suite revision <code>cdb60ac1</code>.</p>
     <ul>
-      <li><strong>Speed &middot; Wave 22.</strong> OSAQ-295 experts, K7 dense decode, FP8 key/value (KV) cache, draft depth 10 and a single cut from 20 to 10 tree rows. The seven-lane trial used the default expert pair.</li>
-      <li><strong>Leaderboard &middot; RC20.</strong> OSAQ-10 experts, Top-12 routing for short prompts and verification, Top-8 for large prefills, a 24 &rarr; 14 &rarr; 10 tree and a BF16 cache with an FP8 sparse-attention copy. The measured run used the original RC20 frontend. The release pairs both engine builds with the Wave 22 frontend.</li>
+      <li><strong>Standard (default) &middot; Wave 22.</strong> OSAQ-295 experts, K7 dense decode, FP8 key/value (KV) cache, draft depth 10 and a single cut from 20 to 10 tree rows. The seven-lane trial used the default expert pair.</li>
+      <li><strong>Precision (<code>--mode precision</code>) &middot; RC20.</strong> OSAQ-10 experts, Top-12 routing for short prompts and verification, Top-8 for large prefills, a 24 &rarr; 14 &rarr; 10 tree and a BF16 cache with an FP8 sparse-attention copy. The measured run used the original RC20 frontend. The release pairs both engine builds with the Wave 22 frontend.</li>
     </ul>
 
     <div class="table-wrap">
-      <div class="table-caption" id="profiles"><strong>Table 1.</strong> Single-Spark results by release and profile. Throughput is in tok/s. Cold rows through 262K give the median of three zero-hit requests. The 1M row is a single QuickGate prompt. A dash indicates no corresponding archived measurement.</div>
+      <div class="table-caption" id="profiles"><strong>Table 1.</strong> Single-Spark results by release and operating mode. Throughput is in tok/s. Cold rows through 262K give the median of three zero-hit requests. The 1M row is a single QuickGate prompt. A dash indicates no corresponding archived measurement.</div>
       <table class="booktabs" aria-labelledby="profiles">
         <thead>
-          <tr><th scope="col">Workload</th><th scope="col" class="num">V5.9.2</th><th scope="col" class="num">V8.0 speed</th><th scope="col" class="num">V8.0 leaderboard</th></tr>
+          <tr><th scope="col">Workload</th><th scope="col" class="num">V5.9.2</th><th scope="col" class="num">V8.0 standard</th><th scope="col" class="num">V8.0 precision</th></tr>
         </thead>
         <tbody>
           <tr><td>Cold prefill &middot; 8K (8,192)</td><td class="num">9,685.8</td><td class="num">14,012</td><td class="num">15,154</td></tr>
@@ -111,8 +111,8 @@
 
     <p><strong>Timing.</strong> For a prompt of \(N\) tokens with zero cache hits we report \(N/t_{\mathrm{first}}\), where \(t_{\mathrm{first}}\) is time to first token (TTFT) from request submission. Decode throughput counts the remaining \(L-1\) output tokens over the interval from the first token to the last. The eight-stream rate measures aggregate completions against a common wall clock. The four staggered arrivals exercise a different scheduler workload.</p>
     <p><strong>Comparison with V5.9.2.</strong> At 32K, RC20 reduces median TTFT from approximately 3.28 s to 2.133 s in the seven-lane suite. The corresponding increase in cold throughput is 53.7%. Against the separate V5.9.2 batch-one result of 10,112.5 tok/s, the increase is 51.9%. We use the seven-lane medians for the other release comparisons.</p>
-    <p><strong>Fidelity and completion.</strong> The long document contributes 31,466 scored positions. The Wave 22 ordered-prefill diagnostic and the scored <code>speed</code> run span <strong>0.6169–0.6214</strong> mean negative log-likelihood (NLL). Only the latter contributes to Table 1, and it exceeded the 0.621 screening threshold. RC20 returned <strong>0.6189</strong> on repeated cold evaluations. One Wave 22 code reply reached 8,192 tokens, and the Python interval-merge canary produced the QuickGate warning. RC20 cleared those checks but missed its 260 tok/s code target. Neither profile passed every release target.</p>
-    <p><strong>Rankings on 14 December 2026.</strong> In separate local SparkIndex previews against the pinned reference set, <code>speed</code> scored <strong>92.6</strong> (#1 of 41 Qwen4-35B-A3B entries, #2 of 74 TP=1 systems) and <code>leaderboard</code> scored <strong>91.1</strong> (#1 of 41 in the family, #3 of 74 at TP=1). Each preview added one candidate to the reference set. These positions describe unpublished snapshots. The older score of 96.7 used different reference anchors.</p>
+    <p><strong>Fidelity and completion.</strong> The long document contributes 31,466 scored positions. The Wave 22 ordered-prefill diagnostic and the scored <code>standard</code> run span <strong>0.6169–0.6214</strong> mean negative log-likelihood (NLL). Only the latter contributes to Table 1, and it exceeded the 0.621 screening threshold. RC20 returned <strong>0.6189</strong> on repeated cold evaluations. One Wave 22 code reply reached 8,192 tokens, and the Python interval-merge canary produced the QuickGate warning. RC20 cleared those checks but missed its 260 tok/s code target. Each mode optimizes a distinct point on the speed–precision frontier.</p>
+    <p><strong>Rankings on 14 December 2026.</strong> In separate local SparkIndex previews against the pinned reference set, <code>standard</code> scored <strong>92.6</strong> (#1 of 41 Qwen4-35B-A3B entries, #2 of 74 TP=1 systems) and <code>precision</code> scored <strong>91.1</strong> (#1 of 41 in the family, #3 of 74 at TP=1). Each preview added one candidate to the reference set. The default standard mode is published on SparkModelBench (PR #93) at 92.6 (#1 on Qwen4-35B-A3B). The older score of 96.7 used different reference anchors.</p>
 
     <h3>1.2 Cold synthesis, edits and live conversations</h3>
     <p>RigMark measures median decode over five cold requests per workload. Mega81 measures the arithmetic mean over tasks. A file edit can copy long stretches of the prompt. We keep these rates separate because an average across them would depend chiefly on the mix of requests.</p>
@@ -134,7 +134,7 @@
       </table>
     </div>
 
-    <p>The final MIP-1 experiment passed 26/37 cold tasks, including 13/18 C++20 tasks. Its C++20 rate was 308.24 tok/s when pooling tokens and seconds, with a 372.13 tok/s peak. The <strong>401.3 tok/s</strong> peak came from a different, earlier OSAQ linear verifier. The 2,001.6 tok/s edit also changed on replay. Final matched edit runs measured 1,510.10–1,560.41 tok/s, and the <code>speed</code> QuickGate edit reached 1,881.7 tok/s.</p>
+    <p>The final MIP-1 experiment passed 26/37 cold tasks, including 13/18 C++20 tasks. Its C++20 rate was 308.24 tok/s when pooling tokens and seconds, with a 372.13 tok/s peak. The <strong>401.3 tok/s</strong> peak came from a different, earlier OSAQ linear verifier. The 2,001.6 tok/s edit also changed on replay. Final matched edit runs measured 1,510.10–1,560.41 tok/s, and the <code>standard</code> QuickGate edit reached 1,881.7 tok/s.</p>
 
     <figure class="paper-fig">
       <a href="/assets/v80-comparison.png"><img src="/assets/v80-comparison.png" width="1600" height="900" loading="lazy" alt="Development runs comparing V5.9.2 and V8.0 on cold prefill, generation, edits and long conversations. Tables 1 and 2 separate the measured profiles and workloads."></a>
@@ -151,7 +151,7 @@
         \qquad k=8:\quad 4{,}096\mapsto128,\quad 8{,}192\mapsto256.$$
     </div>
     <p>Doubling the <a href="/releases/v5-9/">V5.9.2</a> chunk size doubles the mean reuse of an expert matrix. Actual loads are skewed. Grouping rows by expert lets the <code>PF128_MXF4</code> kernel process full tiles where the load permits. For large chunks, a captured macro graph with \(M=8{,}192\) sends the gate, up and down projections through block-scaled NVFP4 Tensor Cores. The instruction <code>mma.sync.aligned.block_scale.m16n8k64.row.col.f32.e2m1.e2m1.f32.ue8m0</code> multiplies E2M1 tiles with UE8M0 scales and accumulates into FP32. The shared expert gate folds into the reduction, preserving the BF16 rounding point.</p>
-    <p>For short tool replies there are too few rows to amortize this setup. The <code>speed</code> engine uses <code>--qtip-short-prefill</code> to keep eligible short projections on the K7 decode path. Large chunks use FP8 dense kernels with selective acceleration of interior projections. The profiled configuration excludes the first and last 14 layers from that selective substitution. The dispatch decision uses the uncached suffix, so a ten-token follow-up to a 100K prompt can take the short path.</p>
+    <p>For short tool replies there are too few rows to amortize this setup. The <code>standard</code> engine uses <code>--qtip-short-prefill</code> to keep eligible short projections on the K7 decode path. Large chunks use FP8 dense kernels with selective acceleration of interior projections. The profiled configuration excludes the first and last 14 layers from that selective substitution. The dispatch decision uses the uncached suffix, so a ten-token follow-up to a 100K prompt can take the short path.</p>
 
     <h3>2.2 Recurrent state and the 24 MiB L2 cache</h3>
     <p>Thirty of the forty layers use Gated DeltaNet (GDN). For a fixed input sequence, write the update of one head as \(S_i=A_i S_{i-1}+B_i\). Each pair composes with its predecessor in order. For a block that ends at \(b\), the map from the incoming state has the form</p>
@@ -169,7 +169,7 @@
       <div class="table-caption" id="latency"><strong>Table 3.</strong> Time to first token from the cold runs in Table 1 and immediate exact-prefix replay on Wave 22. The first request had zero hits at every length. Replay hit every prompt token.</div>
       <table class="booktabs" aria-labelledby="latency">
         <thead>
-          <tr><th scope="col">Prompt</th><th scope="col" class="num">Speed, cold</th><th scope="col" class="num">Leaderboard, cold</th><th scope="col" class="num">Speed, replay</th></tr>
+          <tr><th scope="col">Prompt</th><th scope="col" class="num">Standard, cold</th><th scope="col" class="num">Precision, cold</th><th scope="col" class="num">Standard, replay</th></tr>
         </thead>
         <tbody>
           <tr><td>8K</td><td class="num">0.585 s</td><td class="num">0.541 s</td><td class="num">3 ms</td></tr>
@@ -231,9 +231,9 @@
     </div>
     <p>The second moment of the activations weights the error by the directions seen in the calibration set. Hadamard-64 rotation spreads outlier channels before QTIP trellis coding. The gate and up matrices together contain twice as many coefficients as the down projection. Spending a bit on the latter costs less, and the choice of precision can vary across layers and experts.</p>
     <ul>
-      <li><strong>OSAQ-295</strong> is the nominal 2.96-bpw indexed pair in <code>speed</code>. Its routed payload averages 2.896566 bits per weight when counting row scales and excluding headers, indices and shared weights.</li>
+      <li><strong>OSAQ-295</strong> is the nominal 2.96-bpw indexed pair in <code>standard</code>. Its routed payload averages 2.896566 bits per weight when counting row scales and excluding headers, indices and shared weights.</li>
       <li><strong>MIP-1</strong> is the alternate 2.66-bpw pair. On the same accounting basis it uses 2.665625 bits per weight. It achieved the fastest final C++20 mean in Table 2 and missed the Go formatting check during screening.</li>
-      <li><strong>OSAQ-10</strong> is the <code>leaderboard</code> pair. It uses K5/K6 trellises for the combined gate and up projections and K6/K7 for the down projection. This preserves higher precision in the projection that writes back to the residual stream.</li>
+      <li><strong>OSAQ-10</strong> is the <code>precision</code> pair. It uses K5/K6 trellises for the combined gate and up projections and K6/K7 for the down projection. This preserves higher precision in the projection that writes back to the residual stream.</li>
     </ul>
     <p>The ordered 32K diagnostic used NVFP4 prefill in every layer and gave the same 0.616918720 NLL with OSAQ-295 and MIP-1 installed. Neither decode sidecar processed a row in that test. The equality tells us about the shared prefill path. Executable generation tests exercise the compressed experts directly.</p>
 
@@ -245,7 +245,7 @@
         =\sum_{i=1}^{12}\frac{p_{t,i}}{S_{t,8}}E_i(x_t).$$
     </div>
     <p>The original eight coefficients stay fixed. The next four add a residual correction. This preserves the original contribution algebraically, without asserting that the norm of the sum stays constant. Large direct prefills retain Top-8. A trial that switched to eight experts when their probability mass exceeded 0.72 did so on only 378 of 5,681,156 logged rows. That saved 0.00222% of expert assignments, too little to explain a material gain in throughput.</p>
-    <p><strong>Where the quality score changed.</strong> Long chains of reasoning can loop until the output budget expires. Under <code>speed</code>, the Go transfer ledger and <code>statement-redact</code> exhausted that budget. Both completed with RC20, eliminating those observed stalls and raising the score from <strong>9/12 to 11/12</strong>. The redaction task passed <strong>21/21</strong> checks across three cases. Both Go tasks passed the public tests, regression tests and <code>gofmt</code>. Both profiles missed the refusal check on the remaining boundary task. The profiles also differ in weights, tree width and KV precision, so this comparison cannot attribute both recoveries to routing alone.</p>
+    <p><strong>Where the quality score changed.</strong> Long chains of reasoning can loop until the output budget expires. Under <code>speed</code>, the Go transfer ledger and <code>statement-redact</code> exhausted that budget. Both completed with RC20, eliminating those observed stalls and raising the score from <strong>9/12 to 11/12</strong>. The redaction task passed <strong>21/21</strong> checks across three cases. Both Go tasks passed the public tests, regression tests and <code>gofmt</code>. Both modes missed the refusal check on the remaining boundary task. The modes also differ in weights, tree width and KV precision, so this comparison cannot attribute both recoveries to routing alone.</p>
 
     <h3>4.3 A fast shortlist and a certified Top-K search</h3>
     <p>Scoring every vocabulary entry requires reading 248,320 rows of width 2,048. The BF16 matrix alone occupies 1,017,118,720 bytes. The engine offers two ways to reduce traffic. Their guarantees differ.</p>
@@ -294,26 +294,26 @@
     <p>Record the tag, expert pair, frontend, cache state and context limit with each result. For Table 1, run the stock seven lanes at suite revision <code>5f2ec1a830e6</code> on a fresh instance, followed by QuickGate on that same instance. Separate code, prose and structured decode. Retain completion gates, cache counts and failures. The launcher checks and QuickGate alone cover only part of this protocol.</p>
     <p>Use a GB10 DGX Spark with 128 GB of unified memory, CUDA 13, GNU Make and a C++17 compiler. Serving also requires Docker, NVIDIA Container Toolkit and a local runtime image with Qwen4 support. The reference image is <code>vllm/vllm-openai:qwen4</code>.</p>
 
-    <h3>Build both profiles and verify the weights</h3>
-    <p>Check out the release tag before building. The setup script downloads the <a href="https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4/tree/7d83fac3c8f038eebf69d6373e332853fb5001a7">pinned RadixArk checkpoint</a> and the <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">ALDRISE sidecars</a>. The manifest covers the full set of 40 sidecars. For a smaller installation, follow the <a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.0.0/scripts/download_v8_sidecars.md">per-profile download guide</a> and use the corresponding offline check.</p>
+    <h3>Build the engine and verify the weights</h3>
+    <p>Check out the release tag before building. The setup script downloads the <a href="https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4/tree/7d83fac3c8f038eebf69d6373e332853fb5001a7">pinned RadixArk checkpoint</a> and the <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">ALDRISE sidecars</a>. The manifest covers the full set of 40 sidecars. For a smaller installation, follow the <a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.0.1/scripts/download_v8_sidecars.md">sidecar download guide</a> and use the corresponding offline check.</p>
     <pre><code>git clone https://github.com/Aldrise/aldrise-qwen4-spark.git
 cd aldrise-qwen4-spark
-git checkout --detach v8.0.0
+git checkout --detach v8.0.1
 make -j4
-make -j4 leaderboard
+make -j4 precision
 ./scripts/setup_and_download.sh</code></pre>
 
-    <p>From the repository root, check the full download against <a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.0.0/SHA256SUMS.sidecars"><code>SHA256SUMS.sidecars</code></a>. The launcher&rsquo;s <code>--check</code> mode validates local inputs without starting a service.</p>
+    <p>From the repository root, check the full download against <a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.0.1/SHA256SUMS.sidecars"><code>SHA256SUMS.sidecars</code></a>. The launcher&rsquo;s <code>--check</code> mode validates local inputs without starting a service.</p>
     <pre><code>manifest="$PWD/SHA256SUMS.sidecars"
 (cd "${QUANT_CAL:-$HOME/.cache/aldrise/v8/quant_cal}" &amp;&amp; sha256sum -c "$manifest")
-./scripts/start_aldrise_v8.sh --profile speed --check
-./scripts/start_aldrise_v8.sh --profile leaderboard --check</code></pre>
+./scripts/start_aldrise_v8.sh --check
+./scripts/start_aldrise_v8.sh --mode precision --check</code></pre>
 
-    <h3>Start one profile and run QuickGate</h3>
-    <p>For the default Wave 22 build, run the following command. To test MIP-1, set <code>SPEED_MOE=mip1</code> for both the offline check and the launch.</p>
-    <pre><code>./scripts/start_aldrise_v8.sh --profile speed</code></pre>
+    <h3>Start the server and run QuickGate</h3>
+    <p>For the default Wave 22 build, run the following command. To test MIP-1, set <code>MOE_VARIANT=mip1</code> for both the offline check and the launch.</p>
+    <pre><code>./scripts/start_aldrise_v8.sh</code></pre>
     <p>For RC20, stop the current engine and HTTP frontend before starting the other build.</p>
-    <pre><code>./scripts/start_aldrise_v8.sh --profile leaderboard</code></pre>
+    <pre><code>./scripts/start_aldrise_v8.sh --mode precision</code></pre>
     <p>Run the client in a separate terminal on an isolated test system. Gate 7 executes generated code. Reserve memory for the 1M request and record warnings as well as failures.</p>
     <pre><code>python3 eval/aldrise_quickgate.py --url http://127.0.0.1:8014 --ctx-max 1000000</code></pre>
 

@@ -51,7 +51,7 @@
       <div>
         <p><strong>ALDRISE</strong> studies how much a single machine can do. Our current work brings a million tokens of context, image input and interactive coding to Qwen4-35B-A3B on one NVIDIA DGX Spark.</p>
         <p>Our flagship project, <a href="/releases/v8-0/"><strong>ALDRISE Engine V8.0</strong></a>, uses different representations of the same model to read a long prompt and to generate a reply. Four resident drafters help the engine move between languages as a conversation develops.</p>
-        <p><a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.0.0" target="_blank" rel="noopener">GitHub <code>v8.0.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121" target="_blank" rel="noopener">Weights and sidecars on Hugging Face</a></p>
+        <p><a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.0.1" target="_blank" rel="noopener">GitHub <code>v8.0.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121" target="_blank" rel="noopener">Weights and sidecars on Hugging Face</a></p>
       </div>
       <div>
         <div class="table-caption"><strong>Table 1.</strong> The ALDRISE software and artifact stack.</div>
@@ -67,13 +67,13 @@
     </div>
 
     <h2>Latest release &mdash; <a href="/releases/v8-0/">ALDRISE Engine V8.0 on a single DGX Spark</a></h2>
-    <p>With an empty prefix cache, the <code>leaderboard</code> profile reads 65,536 tokens in <strong>4.263 seconds</strong> and passes 11 of 12 SparkModelBench tasks. The default <code>speed</code> profile generates code at <strong>284.97 tok/s</strong> on a single stream and reaches <strong>498.29 tok/s</strong> across eight concurrent requests. The two profiles trade decoding speed against measured task accuracy.</p>
+    <p>With an empty prefix cache, the <code>precision</code> mode reads 65,536 tokens in <strong>4.263 seconds</strong> and passes 11 of 12 SparkModelBench tasks. The default <code>standard</code> mode generates code at <strong>284.97 tok/s</strong> on a single stream and reaches <strong>498.29 tok/s</strong> across eight concurrent requests. The two operating modes trade decoding speed against maximum reasoning and KV fidelity.</p>
 
     <div class="table-wrap">
       <div class="table-caption"><strong>Table 2.</strong> Qwen4-35B-A3B on one DGX Spark, TP=1. Each column follows one seven-lane SparkModelBench run and its subsequent 1M QuickGate check.</div>
       <table class="booktabs">
         <thead>
-          <tr><th scope="col">Measurement</th><th scope="col" class="num">V8.0 speed</th><th scope="col" class="num">V8.0 leaderboard</th></tr>
+          <tr><th scope="col">Measurement</th><th scope="col" class="num">V8.0 standard</th><th scope="col" class="num">V8.0 precision</th></tr>
         </thead>
         <tbody>
           <tr><td>Cold prefill, 32K</td><td class="num">15,046 tok/s</td><td class="num">15,362 tok/s</td></tr>

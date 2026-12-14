@@ -54,44 +54,44 @@
           <tr><th scope="col">Component</th><th scope="col">Source and role</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>ALDRISE Engine V8.0</strong></td><td><a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.0.0">Aldrise/aldrise-qwen4-spark @ v8.0.0</a> on GitHub. C++17 and CUDA 13 engine with a Python HTTP frontend, released under Apache-2.0.</td></tr>
+          <tr><td><strong>ALDRISE Engine V8.0</strong></td><td><a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.0.1">Aldrise/aldrise-qwen4-spark @ v8.0.1</a> on GitHub. C++17 and CUDA 13 engine with a Python HTTP frontend, released under Apache-2.0.</td></tr>
           <tr><td><strong>Weights and sidecars</strong></td><td><a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121</a> on Hugging Face. Expert weights, DSpark-24 specialists, Spancast and verification data. Checkpoint and sidecar licenses apply separately.</td></tr>
-          <tr><td><strong>ALDRISE QuickGate</strong></td><td><a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.0.0/eval/aldrise_quickgate.py">eval/aldrise_quickgate.py</a> checks deterministic edits, sampling, streaming, tokenization, prefix reuse, retrieval, execution and cancellation.</td></tr>
+          <tr><td><strong>ALDRISE QuickGate</strong></td><td><a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.0.1/eval/aldrise_quickgate.py">eval/aldrise_quickgate.py</a> checks deterministic edits, sampling, streaming, tokenization, prefix reuse, retrieval, execution and cancellation.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <h2>Choose a profile</h2>
+    <h2>Operating modes</h2>
     <p>Both builds support eight concurrent requests and up to 1,048,576 tokens of context. The shared frontend serves OpenAI chat and completions, Anthropic Messages, tool calls and images. It preloads the vision encoder before accepting requests.</p>
     <ul>
-      <li><strong><code>speed</code> (default).</strong> Wave 22 with OSAQ-295 and FP8 KV reached 284.97 tok/s on RigMark code. It passed 9/12 quality tasks and 7/8 QuickGate checks, with one Python canary warning.</li>
-      <li><strong><code>leaderboard</code>.</strong> RC20 with OSAQ-10 and BF16 KV reached 15,373 tok/s at 64K cold prefill and 210.73 tok/s on RigMark code. It passed 11/12 quality tasks and 8/8 QuickGate checks. The 1M test used swap.</li>
+      <li><strong><code>standard</code> (default).</strong> Wave 22 with OSAQ-295 and FP8 KV reached 284.97 tok/s on RigMark code. It passed 9/12 quality tasks and 7/8 QuickGate checks, with one Python canary warning.</li>
+      <li><strong><code>precision</code> (<code>--mode precision</code>).</strong> RC20 with OSAQ-10 and BF16 KV reached 15,373 tok/s at 64K cold prefill and 210.73 tok/s on RigMark code. It passed 11/12 quality tasks and 8/8 QuickGate checks. The 1M test used swap.</li>
     </ul>
-    <p><a href="/releases/v8-0/#sec-1">Compare the measured profiles &rarr;</a></p>
+    <p><a href="/releases/v8-0/#sec-1">Compare the operating modes &rarr;</a></p>
 
     <h2>Run V8.0 on a DGX Spark</h2>
     <p>Use a GB10 DGX Spark with 128 GB of unified memory, CUDA 13, GNU Make and a C++17 compiler. Serving also requires Docker, NVIDIA Container Toolkit and a local runtime image with Qwen4 support. The reference image is <code>vllm/vllm-openai:qwen4</code>.</p>
 
-    <h3>Build both profiles and verify the weights</h3>
-    <p>Check out the release tag before building. The setup script downloads the <a href="https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4/tree/7d83fac3c8f038eebf69d6373e332853fb5001a7">pinned RadixArk checkpoint</a> and the <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">ALDRISE sidecars</a>. The manifest covers the full set of 40 sidecars. For a smaller installation, follow the <a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.0.0/scripts/download_v8_sidecars.md">per-profile download guide</a> and use the corresponding offline check.</p>
+    <h3>Build the engine and verify the weights</h3>
+    <p>Check out the release tag before building. The setup script downloads the <a href="https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4/tree/7d83fac3c8f038eebf69d6373e332853fb5001a7">pinned RadixArk checkpoint</a> and the <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">ALDRISE sidecars</a>. The manifest covers the full set of 40 sidecars. For a smaller installation, follow the <a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.0.1/scripts/download_v8_sidecars.md">sidecar download guide</a> and use the corresponding offline check.</p>
     <pre><code>git clone https://github.com/Aldrise/aldrise-qwen4-spark.git
 cd aldrise-qwen4-spark
-git checkout --detach v8.0.0
+git checkout --detach v8.0.1
 make -j4
-make -j4 leaderboard
+make -j4 precision
 ./scripts/setup_and_download.sh</code></pre>
 
-    <p>From the repository root, check the full download against <a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.0.0/SHA256SUMS.sidecars"><code>SHA256SUMS.sidecars</code></a>. The launcher&rsquo;s <code>--check</code> mode validates local inputs without starting a service.</p>
+    <p>From the repository root, check the full download against <a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.0.1/SHA256SUMS.sidecars"><code>SHA256SUMS.sidecars</code></a>. The launcher&rsquo;s <code>--check</code> mode validates local inputs without starting a service.</p>
     <pre><code>manifest="$PWD/SHA256SUMS.sidecars"
 (cd "${QUANT_CAL:-$HOME/.cache/aldrise/v8/quant_cal}" &amp;&amp; sha256sum -c "$manifest")
-./scripts/start_aldrise_v8.sh --profile speed --check
-./scripts/start_aldrise_v8.sh --profile leaderboard --check</code></pre>
+./scripts/start_aldrise_v8.sh --check
+./scripts/start_aldrise_v8.sh --mode precision --check</code></pre>
 
-    <h3>Start one profile and run QuickGate</h3>
-    <p>For the default Wave 22 build, run the following command. To test MIP-1, set <code>SPEED_MOE=mip1</code> for both the offline check and the launch.</p>
-    <pre><code>./scripts/start_aldrise_v8.sh --profile speed</code></pre>
+    <h3>Start the server and run QuickGate</h3>
+    <p>For the default Wave 22 build, run the following command. To test MIP-1, set <code>MOE_VARIANT=mip1</code> for both the offline check and the launch.</p>
+    <pre><code>./scripts/start_aldrise_v8.sh</code></pre>
     <p>For RC20, stop the current engine and HTTP frontend before starting the other build.</p>
-    <pre><code>./scripts/start_aldrise_v8.sh --profile leaderboard</code></pre>
+    <pre><code>./scripts/start_aldrise_v8.sh --mode precision</code></pre>
     <p>Run the client in a separate terminal on an isolated test system. Gate 7 executes generated code. Reserve memory for the 1M request and record warnings as well as failures.</p>
     <pre><code>python3 eval/aldrise_quickgate.py --url http://127.0.0.1:8014 --ctx-max 1000000</code></pre>
 
