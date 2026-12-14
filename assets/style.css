@@ -116,7 +116,8 @@ main.page-wrap {
   flex: 1;
 }
 
-main.article-wrap {
+main.article-wrap,
+main.report-wrap {
   width: 100%;
   max-width: 820px;
   margin: 0 auto;
@@ -331,10 +332,16 @@ figure.paper-fig {
   background: #fcfcfc;
 }
 
-figure.paper-fig svg {
+figure.paper-fig svg,
+figure.paper-fig img {
   width: 100%;
   height: auto;
   display: block;
+}
+
+main.report-wrap code,
+main.report-wrap .article-meta-bar a {
+  overflow-wrap: anywhere;
 }
 
 figure.paper-fig figcaption {

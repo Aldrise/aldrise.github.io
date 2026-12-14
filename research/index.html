@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Research — ALDRISE</title>
-  <meta name="description" content="How we work, what we measure, and what we threw away. ALDRISE Engine bare-metal inference, quantization, and exact speculative decoding on NVIDIA DGX Spark.">
+  <meta name="description" content="ALDRISE Engine V8.0 research on NVFP4 prefill, specialist drafting and verification on DGX Spark, with an archive of earlier papers.">
   <link rel="canonical" href="https://aldrise.com/research/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ALDRISE">
   <meta property="og:title" content="Research — ALDRISE">
-  <meta property="og:description" content="How we work, what we measure, and what we threw away. ALDRISE Engine bare-metal inference, quantization, and exact speculative decoding on NVIDIA DGX Spark.">
+  <meta property="og:description" content="ALDRISE Engine V8.0 research on NVFP4 prefill, specialist drafting and verification on DGX Spark, with an archive of earlier papers.">
   <meta property="og:url" content="https://aldrise.com/research/">
-  <meta property="og:image" content="https://aldrise.com/assets/og-v592.png">
+  <meta property="og:image" content="https://aldrise.com/assets/og-v80.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="Research — ALDRISE">
-  <meta name="twitter:description" content="How we work, what we measure, and what we threw away. ALDRISE Engine bare-metal inference, quantization, and exact speculative decoding on NVIDIA DGX Spark.">
-  <meta name="twitter:image" content="https://aldrise.com/assets/og-v592.png">
+  <meta name="twitter:description" content="ALDRISE Engine V8.0 research on NVFP4 prefill, specialist drafting and verification on DGX Spark, with an archive of earlier papers.">
+  <meta name="twitter:image" content="https://aldrise.com/assets/og-v80.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,7 +50,7 @@
     <div class="grid-2-wide-left">
       <div>
         <p>Our work sits where model architecture meets memory bandwidth. We take one model and one machine at a time and ask how close we can get to the hardware&rsquo;s limit without losing a point of measured quality.</p>
-        <p>Our flagship vehicle for this work is the <strong>ALDRISE Engine</strong>. Its current target is Qwen4-35B-A3B on a single NVIDIA DGX Spark. The model mixes recurrent and attention layers, four-stream hyper-connections, a 19 GiB embedding table, and 256 fine-grained experts. The machine has plenty of memory and very little bandwidth. Generic serving stacks struggle with that combination, which makes it a useful place to do research.</p>
+        <p>We built <a href="/releases/v8-0/"><strong>ALDRISE Engine V8.0</strong></a> for Qwen4-35B-A3B on a single NVIDIA DGX Spark. The model mixes recurrent and attention layers, four-stream hyper-connections, a 19 GiB embedding table, and 256 fine-grained experts. The machine has plenty of memory and very little bandwidth. Generic serving stacks struggle with that combination, which makes it a useful place to do research.</p>
       </div>
       <div>
         <div class="table-caption"><strong>Table 1.</strong> Current platform.</div>
@@ -67,15 +67,20 @@
       </div>
     </div>
 
+    <h2>Current paper &mdash; <a href="/releases/v8-0/">ALDRISE Engine V8.0</a></h2>
+    <p>How much faster can a coding agent read a repository, and what changes when it starts writing? We measure cold prefill from 8K to one million tokens, compare four resident specialist drafters with prompt-based copying, and trace how a change in the order of floating-point operations can alter a long answer even when every audited vocabulary projection agrees with BF16.</p>
+    <p><a href="/releases/v8-0/">ALDRISE Engine V8.0: 15,373 tok/s Disaggregated NVFP4 Prefill, Multi-Specialist Drafter Pools, and 0.34 ms SRAM Product-of-Experts Tree Decoding for Qwen4-35B-A3B on a Single DGX Spark</a>. Systems and architecture paper, December 14, 2026.</p>
+    <p><a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.0.0" target="_blank" rel="noopener">GitHub <code>v8.0.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121" target="_blank" rel="noopener">Weights and sidecars on Hugging Face</a></p>
+
     <h2>Method</h2>
     <div class="grid-2">
       <div>
-        <p><strong>Speed is reported with accuracy and protocol.</strong> Every throughput number we publish comes from the same build, configuration, token budget, and sampling schedule as the accuracy scores beside it—with cold generation and high-overlap repository editing reported separately.</p>
-        <p><strong>Graded by execution.</strong> Builds run HumanEval+, MBPP+, AIME 2025, GPQA-Diamond, our 81-task Python and C++20 suite, our 36-task competitive algorithms suite, and <strong>ALDRISE QuickGate</strong>, an 8-gate validation suite that finishes in about 34 seconds.</p>
+        <p><strong>Measure the whole request.</strong> We separate time to first token, post-prefill decoding and aggregate serving rates. We count a prompt as cold only when the engine reports zero cached tokens. An edit that copies existing code has its own benchmark.</p>
+        <p><strong>Grade by execution.</strong> We run the programs a model writes, check formatting and test multi-turn tasks. In V8.0, both profiles found all 24 two-hop needles, but only one completed both Go tasks and all 21 statement-redaction checks.</p>
       </div>
       <div>
-        <p><strong>Proxy metrics are not enough.</strong> Perplexity and million-token needle-in-a-haystack retrieval are necessary smoke tests of numerical stability and cache addressing, not proof of reasoning fidelity; on their own they let real regressions through (Table 2).</p>
-        <p><strong>Exact means exact with respect to the quantized target.</strong> When we say speculative decoding is exact (<code>0-TV</code>), we mean its output distribution is mathematically identical to the loaded quantized target model—not the unquantized BF16 checkpoint, whose quantization delta is measured separately on executable benchmarks.</p>
+        <p><strong>Test what a metric can miss.</strong> We pair teacher-forced negative log-likelihood with retrieval, executable tasks and <strong>ALDRISE QuickGate</strong>. We record warnings even when the harness exits successfully.</p>
+        <p><strong>Specify the reference.</strong> A vocabulary audit compares token ranks at a fixed hidden state. A separate test compares entire continuations against a single-row decoder. The <a href="/releases/v8-0/#sec-4">V8.0 verification study</a> shows why those tests can give different answers.</p>
       </div>
     </div>
 
@@ -129,13 +134,13 @@
         <p><strong>Quantization.</strong> Mixed-precision recipes that protect the parts of a model that are always active and compress the parts that are sparse, including trellis-coded and incoherence-processed formats.</p>
       </div>
       <div>
-        <p><strong>Speculative decoding.</strong> Neural block-diffusion and suffix-match drafters with exact <code>0-TV</code> verification at nonzero temperature, and draft lengths calibrated to measured step latency.</p>
+        <p><strong>Speculative decoding.</strong> Neural and suffix-based proposals, tree pruning, rejection sampling and tests of numerical agreement across verification widths.</p>
         <p><strong>Long context and serving.</strong> Sparse page-summarized attention, recurrent-state snapshotting, and multi-user speculative batching that keep one desktop machine useful at 1M tokens or 64 concurrent users.</p>
       </div>
     </div>
 
-    <h2>Publications</h2>
-    <p><a href="/releases/v5-9/">ALDRISE Engine V5.9.2: #1 on SparkModelBench (96.7/100), 10,113 tok/s 32K prefill, 226.7 ms NVMe cold-reboot restore &amp; built-in Anthropic API</a>. Release &amp; benchmark note, December 10, 2026.</p>
+    <h2>Publication archive</h2>
+    <p><a href="/releases/v5-9/">ALDRISE Engine V5.9.2: Disaggregated prefill, NVMe prefix restore and native Anthropic streaming</a>. Release and benchmark report, December 10, 2026.</p>
     <p><a href="/releases/v5-8-5/">ALDRISE Engine V5.8.5: Breaking the 273 GB/s wall</a>. Architecture paper and technical report, December 8, 2026.</p>
 
   </main>

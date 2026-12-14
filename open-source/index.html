@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Open source — ALDRISE</title>
-  <meta name="description" content="Apache-2.0 ALDRISE Engine V5.9.2, 30.5 GiB Qwen4-35B-A3B-ALDRISE-SM121 weight distribution, native OpenAI + Anthropic SSE server, and ALDRISE QuickGate validation framework.">
+  <meta name="description" content="Build ALDRISE Engine V8.0 for DGX Spark, verify the Qwen4-35B-A3B-ALDRISE-SM121 sidecars, select a profile and run ALDRISE QuickGate.">
   <link rel="canonical" href="https://aldrise.com/open-source/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ALDRISE">
   <meta property="og:title" content="Open source — ALDRISE">
-  <meta property="og:description" content="Apache-2.0 ALDRISE Engine V5.9.2, 30.5 GiB Qwen4-35B-A3B-ALDRISE-SM121 weight distribution, native OpenAI + Anthropic SSE server, and ALDRISE QuickGate validation framework.">
+  <meta property="og:description" content="Build ALDRISE Engine V8.0 for DGX Spark, verify the Qwen4-35B-A3B-ALDRISE-SM121 sidecars, select a profile and run ALDRISE QuickGate.">
   <meta property="og:url" content="https://aldrise.com/open-source/">
-  <meta property="og:image" content="https://aldrise.com/assets/og-v592.png">
+  <meta property="og:image" content="https://aldrise.com/assets/og-v80.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="Open source — ALDRISE">
-  <meta name="twitter:description" content="Apache-2.0 ALDRISE Engine V5.9.2, 30.5 GiB Qwen4-35B-A3B-ALDRISE-SM121 weight distribution, native OpenAI + Anthropic SSE server, and ALDRISE QuickGate validation framework.">
-  <meta name="twitter:image" content="https://aldrise.com/assets/og-v592.png">
+  <meta name="twitter:description" content="Build ALDRISE Engine V8.0 for DGX Spark, verify the Qwen4-35B-A3B-ALDRISE-SM121 sidecars, select a profile and run ALDRISE QuickGate.">
+  <meta name="twitter:image" content="https://aldrise.com/assets/og-v80.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,105 +45,64 @@
 
   <main class="article-wrap">
     <h1 class="page-title">Open source</h1>
-    <p class="page-deck">ALDRISE Engine, model-specific weight distributions, and ALDRISE QuickGate, released under Apache-2.0.</p>
+    <p class="page-deck">Build <a href="/releases/v8-0/">ALDRISE Engine V8.0</a>, choose a profile and check a single DGX Spark with ALDRISE QuickGate.</p>
 
     <div class="table-wrap">
-      <div class="table-caption"><strong>Table 1.</strong> Published components for ALDRISE Engine V5.9.2.</div>
+      <div class="table-caption"><strong>Table 1.</strong> Release artifacts for Qwen4-35B-A3B on GB10.</div>
       <table class="booktabs">
         <thead>
-          <tr>
-            <th>Component</th>
-            <th>Repository &amp; Role</th>
-            <th class="num">Size</th>
-          </tr>
+          <tr><th scope="col">Component</th><th scope="col">Source and role</th></tr>
         </thead>
         <tbody>
-          <tr>
-            <td><strong>ALDRISE Engine</strong><br>(Release <code>V5.9.2</code>)</td>
-            <td><a href="https://github.com/Aldrise/aldrise-qwen4-spark" target="_blank" rel="noopener">Aldrise/aldrise-qwen4-spark</a> (GitHub) &mdash; Standalone C++17 and CUDA 13 execution engine (10,113 tok/s 32K prefill, 226.7 ms 50K NVMe <code>.asnap</code> cold-reboot restore, 2,030.1 tok/s 64-stream decode, 309.4 tok/s cold code, #1 SparkModelBench 96.7/100), zero-PyTorch OpenAI <code>/v1/*</code> + native Anthropic <code>/v1/messages</code> SSE server, Docker build scripts, and <strong>ALDRISE QuickGate</strong> (<code>eval/aldrise_quickgate.py</code>).</td>
-            <td class="num">~2.6 MB</td>
-          </tr>
-          <tr>
-            <td><strong>Weight Distribution</strong><br><code>Qwen4-35B-A3B-ALDRISE-SM121</code></td>
-            <td><a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121" target="_blank" rel="noopener">ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121</a> (Hugging Face) &mdash; Quantized Qwen4-35B-A3B target weights (26.16 GiB resident) and <code>Q4-DSpark-16</code> drafter (2.70 GiB resident) for GB10 (<code>sm_121a</code>) and Blackwell workstations (<code>sm_120a</code>).</td>
-            <td class="num">30.5 GiB</td>
-          </tr>
+          <tr><td><strong>ALDRISE Engine V8.0</strong></td><td><a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.0.0">Aldrise/aldrise-qwen4-spark @ v8.0.0</a> on GitHub. C++17 and CUDA 13 engine with a Python HTTP frontend, released under Apache-2.0.</td></tr>
+          <tr><td><strong>Weights and sidecars</strong></td><td><a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121</a> on Hugging Face. Expert weights, DSpark-24 specialists, Spancast and verification data. Checkpoint and sidecar licenses apply separately.</td></tr>
+          <tr><td><strong>ALDRISE QuickGate</strong></td><td><a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.0.0/eval/aldrise_quickgate.py">eval/aldrise_quickgate.py</a> checks deterministic edits, sampling, streaming, tokenization, prefix reuse, retrieval, execution and cancellation.</td></tr>
         </tbody>
       </table>
     </div>
 
-    <h2>Run ALDRISE Engine on a DGX Spark</h2>
-    <p>You need one NVIDIA DGX Spark (GB10, <code>sm_121a</code>) with room for the 2.5 GB CUDA 13 build image and the 30.5 GiB (32.4 GB) core weight distribution (plus +16.9 GiB if enabling optional <code>--with-nvfp4-prefill</code> 10K+ tok/s prefill).</p>
+    <h2>Choose a profile</h2>
+    <p>Both builds support eight concurrent requests and up to 1,048,576 tokens of context. The shared frontend serves OpenAI chat and completions, Anthropic Messages, tool calls and images. It preloads the vision encoder before accepting requests.</p>
+    <ul>
+      <li><strong><code>speed</code> (default).</strong> Wave 22 with OSAQ-295 and FP8 KV reached 284.97 tok/s on RigMark code. It passed 9/12 quality tasks and 7/8 QuickGate checks, with one Python canary warning.</li>
+      <li><strong><code>leaderboard</code>.</strong> RC20 with OSAQ-10 and BF16 KV reached 15,373 tok/s at 64K cold prefill and 210.73 tok/s on RigMark code. It passed 11/12 quality tasks and 8/8 QuickGate checks. The 1M test used swap.</li>
+    </ul>
+    <p><a href="/releases/v8-0/#sec-1">Compare the measured profiles &rarr;</a></p>
 
-    <ol class="step-list">
-      <li><strong>Clone the ALDRISE Engine repository.</strong>
-        <pre><code>git clone https://github.com/Aldrise/aldrise-qwen4-spark.git
-cd aldrise-qwen4-spark</code></pre>
-      </li>
-      <li><strong>Build and download.</strong> Compiles ALDRISE Engine V5.9.2 for <code>sm_121a</code> and pulls <code>Qwen4-35B-A3B-ALDRISE-SM121</code> (append <code>--with-nvfp4-prefill</code> to also pull the disaggregated 10,113 tok/s NVFP4 prefill sidecar).
-        <pre><code>./scripts/setup_and_download.sh --with-nvfp4-prefill</code></pre>
-      </li>
-      <li><strong>Start the server.</strong> Launches the 1M-context engine (auto-enabling <code>--disagg-nvfp4-prefill</code> when present and persistent NVMe <code>.asnap</code> snapshots) with OpenAI <code>/v1/*</code> and Anthropic <code>/v1/messages</code> streaming on port 8014.
-        <pre><code>./scripts/serve_tp1.sh</code></pre>
-      </li>
-      <li><strong>Validate with ALDRISE QuickGate (or connect Claude Code CLI).</strong> QuickGate runs 8 hardware, determinism, streaming, and abort gates in ~38 seconds; Claude Code connects directly with zero proxy.
-        <pre><code>python3 eval/aldrise_quickgate.py --url http://127.0.0.1:8014 --quick
-ANTHROPIC_BASE_URL=http://127.0.0.1:8014 ANTHROPIC_API_KEY=aldrise claude --model qwen4-35b-a3b</code></pre>
-      </li>
-    </ol>
+    <h2>Run V8.0 on a DGX Spark</h2>
+    <p>Use a GB10 DGX Spark with 128 GB of unified memory, CUDA 13, GNU Make and a C++17 compiler. Serving also requires Docker, NVIDIA Container Toolkit and a local runtime image with Qwen4 support. The reference image is <code>vllm/vllm-openai:qwen4</code>.</p>
 
-    <h2>Optional modes</h2>
-    <p>The unified ALDRISE Engine binary carries optional gears for disaggregated 10K+ prefill, cold-reboot NVMe snapshots, recurrent depth, 2-bit high-density batching, and dual-Spark RoCE scale-out.</p>
+    <h3>Build both profiles and verify the weights</h3>
+    <p>Check out the release tag before building. The setup script downloads the <a href="https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4/tree/7d83fac3c8f038eebf69d6373e332853fb5001a7">pinned RadixArk checkpoint</a> and the <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">ALDRISE sidecars</a>. The manifest covers the full set of 40 sidecars. For a smaller installation, follow the <a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.0.0/scripts/download_v8_sidecars.md">per-profile download guide</a> and use the corresponding offline check.</p>
+    <pre><code>git clone https://github.com/Aldrise/aldrise-qwen4-spark.git
+cd aldrise-qwen4-spark
+git checkout --detach v8.0.0
+make -j4
+make -j4 leaderboard
+./scripts/setup_and_download.sh</code></pre>
 
-    <div class="table-wrap">
-      <div class="table-caption"><strong>Table 2.</strong> Optional gears and when to use them.</div>
-      <table class="booktabs">
-        <thead>
-          <tr>
-            <th>Flag</th>
-            <th>What it does</th>
-            <th>Use it when</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>--disagg-nvfp4-prefill</code></td>
-            <td>Routes large prefill chunks (<code>M &ge; 3,072</code>) through hardware block-scaled <code>PF128_MXF4</code> NVFP4 MoE (10,112.5 tok/s 32K prefill; 45.80 GiB weights / 56.04 GiB @ 1M) while keeping decode &amp; short turns on 3.25-bpw QTIP.</td>
-            <td>You want 10,000+ tok/s long-context prefill on a 128 GB Spark (auto-enabled by <code>serve_tp1.sh</code> when <code>nvfp4_prefill</code> is downloaded).</td>
-          </tr>
-          <tr>
-            <td><code>--snap-dir PATH</code></td>
-            <td>Persists synchronized GDN + FP8 KV + NVFP4 QSA prefix checkpoints (<code>.asnap</code>) to NVMe, restoring 50K tokens in 226.7 ms across container restarts (100% bit-exact).</td>
-            <td>You serve persistent repositories, system prompts, or Claude Code / OpenAI coding agents across restarts.</td>
-          </tr>
-          <tr>
-            <td><code>--loop-t3</code></td>
-            <td>Loops layers 12&ndash;27 three times for 72 effective layers. Competitive algorithms rise from 63.9% to 72.2% at 130.0 tok/s.</td>
-            <td>Thinking is enabled. It pairs with 4.25-bit NVFP4 experts automatically.</td>
-          </tr>
-          <tr>
-            <td><code>--track-b2</code></td>
-            <td>2.01-bit QAT-folded experts in 21.53 GiB, reaching 2,416.9 tok/s across 64 users.</td>
-            <td>You are serving many users and can accept lower strict algorithmic accuracy (37.0% on our 81-task suite).</td>
-          </tr>
-          <tr>
-            <td><code>--tp 2</code></td>
-            <td>Splits the model across two Sparks over 200G ConnectX-7 RoCE, reaching a 422.4 tok/s coding mean.</td>
-            <td>You have two Sparks linked directly.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <p>From the repository root, check the full download against <a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.0.0/SHA256SUMS.sidecars"><code>SHA256SUMS.sidecars</code></a>. The launcher&rsquo;s <code>--check</code> mode validates local inputs without starting a service.</p>
+    <pre><code>manifest="$PWD/SHA256SUMS.sidecars"
+(cd "${QUANT_CAL:-$HOME/.cache/aldrise/v8/quant_cal}" &amp;&amp; sha256sum -c "$manifest")
+./scripts/start_aldrise_v8.sh --profile speed --check
+./scripts/start_aldrise_v8.sh --profile leaderboard --check</code></pre>
 
-    <h2>Cite this work</h2>
-    <pre><code>@misc{aldrise2026spark,
-  title  = {ALDRISE Engine V5.8.5: Breaking the 273 GB/s Wall for
-            Qwen4-35B-A3B on One NVIDIA DGX Spark},
+    <h3>Start one profile and run QuickGate</h3>
+    <p>For the default Wave 22 build, run the following command. To test MIP-1, set <code>SPEED_MOE=mip1</code> for both the offline check and the launch.</p>
+    <pre><code>./scripts/start_aldrise_v8.sh --profile speed</code></pre>
+    <p>For RC20, stop the current engine and HTTP frontend before starting the other build.</p>
+    <pre><code>./scripts/start_aldrise_v8.sh --profile leaderboard</code></pre>
+    <p>Run the client in a separate terminal on an isolated test system. Gate 7 executes generated code. Reserve memory for the 1M request and record warnings as well as failures.</p>
+    <pre><code>python3 eval/aldrise_quickgate.py --url http://127.0.0.1:8014 --ctx-max 1000000</code></pre>
+
+    <h2 id="citation">Cite this work</h2>
+    <pre><code>@misc{aldrise2026v80,
+  title  = {ALDRISE Engine V8.0: 15,373 tok/s Disaggregated NVFP4 Prefill, Multi-Specialist Drafter Pools, and 0.34 ms SRAM Product-of-Experts Tree Decoding for Qwen4-35B-A3B on a Single DGX Spark},
   author = {{ALDRISE}},
   year   = {2026},
   month  = dec,
-  note   = {Technical report, ALDRISE Engine V5.8.5},
-  url    = {https://aldrise.com/releases/v5-8-5/}
+  note   = {Technical report, ALDRISE Engine V8.0},
+  url    = {https://aldrise.com/releases/v8-0/}
 }</code></pre>
 
     <h2>Report a problem</h2>
