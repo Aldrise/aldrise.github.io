@@ -564,3 +564,49 @@ ol.step-list > li {
     columns: 1;
   }
 }
+
+/* V8.1 release film and technical comparison */
+.release-lead {
+  max-width: 45em;
+  font-size: clamp(18px, 2vw, 21px);
+  line-height: 1.5;
+  margin-bottom: 24px;
+  text-wrap: pretty;
+}
+
+.release-film {
+  margin: 24px 0 12px;
+}
+
+.release-film video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #080c14;
+}
+
+.release-film figcaption {
+  color: var(--ink-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+  margin: 9px 0 0;
+}
+
+table.release-comparison th[scope="row"] {
+  text-align: left;
+  font-weight: 400;
+  padding: 8px 6px 8px 0;
+}
+
+table.release-comparison .num {
+  white-space: nowrap;
+}
+
+table.release-comparison tr > :last-child {
+  color: var(--link-hover);
+  font-weight: 600;
+}
+
+table.release-comparison tr.section-start > * {
+  border-top: 1px solid var(--rule-light);
+}
