@@ -23,11 +23,12 @@ def render_page(*, active: str, title: str, description: str, canonical_path: st
     full_title = title if "ALDRISE" in title else f"{title} — ALDRISE"
     canonical = f"{BASE_URL}{canonical_path}"
     card = {
-        "/": "og-v81.png",
-        "/releases/": "og-v81.png",
+        "/": "og-v82.png",
+        "/releases/": "og-v82.png",
+        "/releases/v8-2/": "og-v82.png",
         "/releases/v8-1/": "og-v81.png",
-        "/research/": "og-v81.png",
-        "/open-source/": "og-v81.png",
+        "/research/": "og-v82.png",
+        "/open-source/": "og-v82.png",
         "/releases/v5-8-5/": "og-v585.png",
         "/releases/v5-9/": "og-v592.png",
     }.get(canonical_path, "og-v80.png")
@@ -145,36 +146,47 @@ V81_FILM = """    <figure class="release-film" aria-label="ALDRISE Engine V8.1 o
     </figure>"""
 
 # ---------------------------------------------------------------------------
+# V8.2 release information shared by the index pages and technical report
+# ---------------------------------------------------------------------------
+V82_TITLE = "ALDRISE Engine V8.2 — Bare-metal C++17 serving, 357M tok/s ARMv9 NEON tokenization, and TP=1..4 RDMA on DGX Spark"
+V82_SOURCE = "https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.2.0"
+V82_FILES = "https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.2.0"
+V82_WEIGHTS = V80_WEIGHTS
+V82_LINKS = f"""<a href="{V82_SOURCE}">GitHub <code>v8.2.0</code></a> &middot; <a href="{V82_WEIGHTS}">Weights on Hugging Face</a>"""
+V82_FILM = """    <figure class="release-film" aria-label="ALDRISE Engine V8.2 overview">
+      <video autoplay loop muted playsinline controls preload="metadata" poster="/assets/og-v82.png"><source src="/assets/aldrise-v82-release.mp4" type="video/mp4"></video>
+      <figcaption>ALDRISE Engine V8.2 &middot; 1080p60 release film (unmute for audio) &middot; <a href="/assets/aldrise-v82-release.mp4">Watch full 1080p60 MP4</a></figcaption>
+    </figure>"""
+
+# ---------------------------------------------------------------------------
 # Page 1: Home (/)
 # ---------------------------------------------------------------------------
-HOME_BODY = f"""    <div class="eyebrow-date">Qwen4-35B-A3B &middot; One NVIDIA DGX Spark &middot; 1M context</div>
-    <h1 class="page-title">ALDRISE Engine V8.1</h1>
-    <p class="release-lead">Read a 32K prompt in <strong>2.09 seconds</strong> at <strong>15,663 tok/s</strong>. One CUDA binary switches from twelve experts during reasoning to eight for answers. V8.0 users need <strong>0 GB</strong> of new weights.</p>
+HOME_BODY = f"""    <div class="eyebrow-date">Qwen4-35B-A3B &middot; 1 to 4 NVIDIA DGX Sparks &middot; 1M context &middot; 0 Docker / 0 Python</div>
+    <h1 class="page-title">ALDRISE Engine V8.2</h1>
+    <p class="release-lead">Generate code at <strong>414.9 tok/s</strong> (<strong>437.4 tok/s</strong> across eight streams) and prefill 64K prompts at <strong>15,828 tok/s</strong> on a single NVIDIA DGX Spark—with a native C++17 HTTP/SSE stack, a <strong>357.1M tok/s</strong> ARMv9 NEON chat tokenizer, and slice-on-load scaling from 1 to 4 Sparks (<strong>551.9 tok/s</strong> at TP=4). V8.0 and V8.1 users need <strong>0 GB</strong> of new weights.</p>
     <div class="article-meta-bar">
-      <a href="/releases/v8-1/"><strong>Read the technical release notes &rarr;</strong></a>
-      <a href="/open-source/">Install V8.1</a>
-      <a href="{V81_SOURCE}">GitHub <code>v8.1.0</code></a>
-      <a href="{V81_WEIGHTS}">Hugging Face</a>
+      <a href="/releases/v8-2/"><strong>Read the V8.2 technical release notes &rarr;</strong></a>
+      <a href="/open-source/">Install V8.2</a>
+      <a href="{V82_SOURCE}">GitHub <code>v8.2.0</code></a>
+      <a href="{V82_WEIGHTS}">Hugging Face</a>
     </div>
-{V81_FILM}
+{V82_FILM}
 
     <div class="grid-2">
       <section>
-        <h2>From a prompt to a working session</h2>
-        <p>We build inference software for hardware a small team can own. V8.1 processes long prompts with NVFP4 and FP8. Four specialist drafters propose continuations that the same engine verifies.</p>
-        <p>Cold code generation reached <strong>276.1 tok/s</strong>. In a separate multi-turn coding session, warm turns reached <strong>308.5 tok/s</strong> with a <strong>40 ms</strong> time to first token at 15K context.</p>
-        <p><a href="/releases/v8-1/#routing">How phase routing works &rarr;</a></p>
+        <h2>Zero-Python bare-metal serving &amp; 57 ms 434K agent turns</h2>
+        <p>V8.2 replaces the containerized Python serving path with a standalone C++17 HTTP/SSE frontend (<code>build/q4_http</code>). A 64-byte single-cacheline lock-free word cache, parallel 9-core Grace ARMv9 BPE encoding, and NEON SIMD scanners encode 1M chat tokens bit-for-bit in <strong>2.80 ms</strong> (<strong>357.1M tok/s</strong>, 67&times; faster), holding warm turn-to-turn TTFT flat at <strong>~57 ms</strong> across 50-turn 434K-token coding sessions.</p>
+        <p><a href="/releases/v8-2/#tokenizer">How the ARMv9 NEON tokenizer works &rarr;</a></p>
       </section>
       <section>
-        <h2>One uninterrupted test session</h2>
-        <p>V8.1 scored <strong>92.8 SparkIndex</strong> in a local leaderboard preview with 20.0/20.0 fidelity, 15/15 decode checks, 24/24 two-hop retrievals and 10/12 quality tasks. The same service then passed all eight QuickGate checks at 1M context.</p>
-        <p>Compared with V8.0 standard, V8.1 read 32K prompts 4.1% faster and passed one more quality task. V8.0 standard retained the higher cold code rate.</p>
-        <p><a href="/releases/v8-1/#comparison">Compare V8.1 with both V8.0 builds &rarr;</a></p>
+        <h2>0-ULP kernels &amp; unified TP=1..4 RoCE v2 scaling</h2>
+        <p>16-segment outward-rounded SoA Cauchy&ndash;Schwarz <code>lm_head</code> bounds fit in <strong>15.89 MiB</strong> inside GB10&rsquo;s 24 MiB L2 cache with bit-identical teacher-forced NLL, while a single-kernel QSA <code>Top-512</code> selector removes 40 radix launches per decode step on long contexts (<strong>242&ndash;254 tok/s</strong> at 12K&ndash;47K context on one Spark). The same binary slices standard TP=1 weights on load across 1, 2, 3, or 4 Sparks over 200 Gb/s RoCE v2.</p>
+        <p><a href="/releases/v8-2/#scaling">Single-Spark and multi-Spark measurements &rarr;</a></p>
       </section>
     </div>
 
     <h2>Earlier releases</h2>
-    <p><a href="/releases/v8-0/">V8.0</a> &middot; <a href="/releases/v5-9-2/">V5.9.2</a> &middot; <a href="/releases/v5-8-5/">V5.8.5</a> &middot; <a href="/releases/">Release archive &rarr;</a></p>
+    <p><a href="/releases/v8-1/">V8.1</a> &middot; <a href="/releases/v8-0/">V8.0</a> &middot; <a href="/releases/v5-9-2/">V5.9.2</a> &middot; <a href="/releases/v5-8-5/">V5.8.5</a> &middot; <a href="/releases/">Release archive &rarr;</a></p>
 """
 
 # ---------------------------------------------------------------------------
@@ -186,7 +198,7 @@ RESEARCH_BODY = f"""    <h1 class="page-title">Research</h1>
     <div class="grid-2-wide-left">
       <div>
         <p>Our work sits where model architecture meets memory bandwidth. We take one model and one machine at a time and ask how close we can get to the hardware&rsquo;s limit without losing a point of measured quality.</p>
-        <p>We built <a href="/releases/v8-1/"><strong>ALDRISE Engine V8.1</strong></a> for Qwen4-35B-A3B on a single NVIDIA DGX Spark. The model mixes recurrent and attention layers, four-stream hyper-connections, a 19 GiB embedding table, and 256 fine-grained experts. The machine has plenty of memory and very little bandwidth. Generic serving stacks struggle with that combination, which makes it a useful place to do research.</p>
+        <p>We built <a href="/releases/v8-2/"><strong>ALDRISE Engine V8.2</strong></a> for Qwen4-35B-A3B on NVIDIA DGX Spark. The model mixes recurrent and attention layers, four-stream hyper-connections, a 19 GiB embedding table, and 256 fine-grained experts. The machine has plenty of memory and very little bandwidth. Generic serving stacks struggle with that combination, which makes it a useful place to do research.</p>
       </div>
       <div>
         <div class="table-caption"><strong>Table 1.</strong> Current platform.</div>
@@ -196,16 +208,16 @@ RESEARCH_BODY = f"""    <h1 class="page-title">Research</h1>
             <tr><td>Chip</td><td>GB10 Blackwell, <code>sm_121a</code></td></tr>
             <tr><td>Memory</td><td>128 GB unified LPDDR5x</td></tr>
             <tr><td>Bandwidth</td><td>273 GB/s peak, 236 GB/s measured</td></tr>
-            <tr><td>CPU</td><td>10 Cortex-X925 performance cores at 3.9 GHz</td></tr>
-            <tr><td>Scale-out</td><td>Two Sparks over dual-rail 200G ConnectX-7 RoCE v2</td></tr>
+            <tr><td>CPU</td><td>20 Grace ARMv9.2 cores (10 Cortex-X925 + 10 Cortex-A725)</td></tr>
+            <tr><td>Scale-out</td><td>1 to 4 Sparks over dual-rail 200G ConnectX-7 RoCE v2</td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
-    <h2>Current release &mdash; <a href="/releases/v8-1/">ALDRISE Engine V8.1</a></h2>
-    <p>We now vary the number of experts with the phase of a reply. The <a href="/releases/v8-1/#comparison">single-Spark comparison</a> shows how this choice affects code generation, prompt processing and executable quality alongside changes to prefill precision.</p>
-    <p>{V81_LINKS}</p>
+    <h2>Current release &mdash; <a href="/releases/v8-2/">ALDRISE Engine V8.2</a></h2>
+    <p>V8.2 removes Docker and Python from the text critical path, introduces a 357.1M tok/s ARMv9 NEON lock-free BPE tokenizer for flat ~57 ms warm multi-turn agent TTFT out to 434K tokens, tightens exact <code>0-ULP</code> <code>lm_head</code> pruning to 16 L2-resident SoA segments, and scales a single binary across 1 to 4 Sparks with zero pre-sharded weight files.</p>
+    <p>{V82_LINKS} &middot; <a href="/releases/v8-1/">V8.1 phase-routing notes</a></p>
 
     <h2>Architecture paper &mdash; <a href="/releases/v8-0/">ALDRISE Engine V8.0</a></h2>
     <p>How much faster can a coding agent read a repository, and what changes when it starts writing? We measure cold prefill from 8K to one million tokens, compare four resident specialist drafters with prompt-based copying, and trace how a change in the order of floating-point operations can alter a long answer even when every audited vocabulary projection agrees with BF16.</p>
@@ -291,12 +303,17 @@ RELEASES_BODY = f"""    <h1 class="page-title">Releases</h1>
     <p class="page-deck">ALDRISE Engine releases, model-specific weight distributions, and technical reports.</p>
 
     <hr class="section-rule">
-    <div class="eyebrow-date">December 14, 2026 &middot; Current release &middot; Technical notes</div>
-    <h2 style="margin-top:4px;"><a href="/releases/v8-1/">{V81_TITLE}</a></h2>
-    <p>V8.1 reads a cold 32K prompt at 15,663 tok/s and generates code at 276.1 tok/s. One binary switches from Top-12 reasoning to Top-8 answers. It reuses all 40 V8.0 sidecars.</p>
-    <p><a href="/releases/v8-1/"><strong>Read the release notes &rarr;</strong></a> &middot; <a href="/open-source/">Installation</a> &middot; {V81_LINKS}</p>
+    <div class="eyebrow-date">December 16, 2026 &middot; Current release &middot; Technical notes</div>
+    <h2 style="margin-top:4px;"><a href="/releases/v8-2/">{V82_TITLE}</a></h2>
+    <p>V8.2 removes Docker and Python from the text serving path, reaches 414.9 tok/s single-stream code decode (437.4 tok/s across eight streams) and 15,828 tok/s 64K cold prefill on one DGX Spark, encodes 1M chat tokens in 2.80 ms (357.1M tok/s) for flat ~57 ms warm multi-turn TTFT out to 434K context, adds first-token chat <code>logprobs</code>, and scales a single binary across 1 to 4 Sparks over 200 Gb/s RoCE v2 (551.9 tok/s at TP=4) with 0 GB of new weights.</p>
+    <p><a href="/releases/v8-2/"><strong>Read the V8.2 release notes &rarr;</strong></a> &middot; <a href="/open-source/">Installation</a> &middot; {V82_LINKS}</p>
 
     <h2>Release archive</h2>
+    <hr class="section-rule">
+    <div class="eyebrow-date">December 14, 2026 &middot; Technical notes</div>
+    <h2 style="margin-top:4px;"><a href="/releases/v8-1/">{V81_TITLE}</a></h2>
+    <p>V8.1 reads a cold 32K prompt at 15,663 tok/s and generates code at 276.1 tok/s. One binary switches from Top-12 reasoning to Top-8 answers. It reuses all 40 V8.0 sidecars.</p>
+    <p><a href="/releases/v8-1/"><strong>Read the V8.1 release notes &rarr;</strong></a> &middot; {V81_LINKS}</p>
     <hr class="section-rule">
     <div class="eyebrow-date">December 14, 2026 &middot; Systems and architecture paper</div>
     <h2 style="margin-top:4px;"><a href="/releases/v8-0/">{V80_TITLE}</a></h2>
@@ -1533,18 +1550,102 @@ REPORT_V81_BODY = f"""    <div class="eyebrow-date"><time datetime="2026-12-14">
 """
 
 # ---------------------------------------------------------------------------
+# V8.2 technical release notes (/releases/v8-2/)
+# ---------------------------------------------------------------------------
+V82_REPRO = f"""    <p>Use a DGX Spark with CUDA 13, GNU Make, and a C++17 compiler (<code>libibverbs-dev</code> enables <code>build/libspark_rdma_tp3.so</code> for 2-to-4-Spark clusters). Clone the <code>v8.2.0</code> tag and build all native targets:</p>
+    <pre><code>git clone --branch v8.2.0 https://github.com/Aldrise/aldrise-qwen4-spark.git
+cd aldrise-qwen4-spark
+make -j4</code></pre>
+    <p><strong>Upgrading from V8.0 or V8.1?</strong> Reuse your existing checkpoint (either the 11-shard RadixArk or 4-shard NVIDIA NVFP4 snapshot) and all 40 files in <a href="{V82_FILES}/SHA256SUMS.sidecars"><code>SHA256SUMS.sidecars</code></a>—<strong>0 GB of new weights</strong> are required. New installations can run <code>./scripts/setup_and_download.sh</code>.</p>
+    <p>Verify checksums offline and start the bare-metal C++17 stack (zero Docker, zero Python runtime):</p>
+    <pre><code>./scripts/start_aldrise_v82_native.sh --check --verify-hashes
+./scripts/start_aldrise_v82_native.sh</code></pre>
+    <p>When GPU-preloaded multimodal vision (<code>Qwen4ExpVisionModel</code>) is required, launch the companion containerized frontend with <code>./scripts/start_aldrise_v8.sh</code>. For 2, 3, or 4 DGX Sparks connected over 200 Gb/s RoCE v2, see <a href="{V82_FILES}/docs/MULTI_TP_TOOLS.md"><code>docs/MULTI_TP_TOOLS.md</code></a> and <code>scripts/aldrise_q4_cluster.py</code>.</p>"""
+
+REPORT_V82_BODY = f"""    <div class="eyebrow-date"><time datetime="2026-12-16">16 December 2026</time> &middot; Technical release notes</div>
+    <h1 class="article-title">{V82_TITLE}</h1>
+    <p class="release-lead">ALDRISE Engine V8.2 strips Docker and Python out of the serving critical path on 1&times; NVIDIA DGX Spark—reaching <strong>414.9 tok/s</strong> single-stream code decode, <strong>437.4 tok/s</strong> across eight concurrent streams, <strong>15,828 tok/s</strong> cold prefill at 64K (<strong>11,555 tok/s</strong> at 1M), and <strong>~57 ms</strong> warm multi-turn TTFT out to 434K tokens—while scaling a single binary across 1 to 4 Sparks over 200 Gb/s RoCE v2 (<strong>551.9 tok/s</strong> at TP=4).</p>
+    <div class="article-meta-bar">
+      <a href="#tokenizer">ARMv9 NEON tokenizer</a>
+      <a href="#kernels">0-ULP kernels</a>
+      <a href="#scaling">TP=1..4 benchmarks</a>
+      <a href="#upgrade">Install &amp; upgrade</a>
+      <a href="{V82_SOURCE}">GitHub <code>v8.2.0</code></a>
+      <a href="{V82_WEIGHTS}">Hugging Face</a>
+    </div>
+{V82_FILM}
+
+    <h2 id="tokenizer">1. Native C++17 HTTP/SSE frontend &amp; 357.1M tok/s ARMv9 NEON tokenizer</h2>
+    <p>On long-horizon coding-agent conversations (50+ turns across 100K&ndash;434K tokens of repository history), OpenAI-compatible clients resend the full message array on every turn. Even when GPU prefix snapshots hit 99%+ of the prompt, single-threaded CPU re-tokenization and JSON AST allocation previously consumed 120&ndash;188 ms per turn—accounting for the majority of warm time to first token.</p>
+    <p>V8.2 ships a standalone zero-dependency C++17 frontend (<code>build/q4_http</code>, launched via <code>scripts/start_aldrise_v82_native.sh</code>) supporting <code>/v1/chat/completions</code>, <code>/v1/completions</code>, <code>/v1/messages</code>, <code>/v1/messages/count_tokens</code>, <code>/tokenize</code>, <code>/v1/models</code>, and <code>/metrics</code> directly over the binary Unix-domain IPC socket:</p>
+    <ul>
+      <li><strong>64-byte single-cacheline lock-free word cache:</strong> A shared 131,072-slot (<code>8.0 MiB</code>) seqlock memoization table caches inline BPE token IDs for recurring identifier and prose words with zero mutex contention.</li>
+      <li><strong>Parallel 9-core Grace ARMv9 BPE dispatch:</strong> Large inputs split on mathematically invariant newline + printable-ASCII boundaries across 9 physical Grace ARMv9 cores within ALDRISE&rsquo;s 10-core CPU slice, paired with flat integer-ID merge tables and 16-byte ARMv9 NEON JSON and delimiter scanners.</li>
+      <li><strong>Bit-exact parity &amp; direct token-array ingest:</strong> Verified 100.000% bit-identical across 1,492,101 tokens while accelerating 1M-token chat encoding from 188.4 ms to <strong>2.80 ms</strong> (<strong>357.1M tok/s</strong>, 67&times; faster). Pre-tokenized integer arrays bypass AST node allocation entirely (<strong>&minus;296 MiB</strong> heap churn, <strong>6 ms / 43.1M tok/s</strong> warm 256K prefix replay), holding warm coding-agent TTFT flat at <strong>~57 ms</strong> out to <strong>434,000 tokens</strong>.</li>
+    </ul>
+
+    <h2 id="kernels">2. 0-ULP 16-segment SoA <code>lm_head</code> bounds &amp; single-kernel QSA Top-512</h2>
+    <p>V8.2 lands two exact GPU kernel upgrades that apply across both <code>TP = 1</code> and multi-Spark <code>TP = 2..4</code> without altering model outputs:</p>
+    <ul>
+      <li><strong>16-segment L2-resident SoA Cauchy&ndash;Schwarz bounds:</strong> Tightens certified vocabulary pruning from a single 2,048-channel row norm to 16 outward-rounded 128-channel segment norms stored in unit-stride coalesced SoA <code>__half2</code> layout (<strong>15.89 MiB</strong>, resident inside GB10&rsquo;s 24 MiB L2 cache) plus a 256-byte pre-refinement global bound sync on multi-Spark rings. Preserves exact greedy and stochastic top-k winners with bit-identical teacher-forced NLL (<code>1.324830</code> short / <code>0.620499</code> 32K long, 0 register spills).</li>
+      <li><strong>Single-kernel register-cached QSA <code>Top-512</code> selector:</strong> Replaces 40 per-step radix-sort kernel launches and global histogram atomics on long-context sparse-attention decode with one warp-cooperative top-512 selection kernel, sustaining <strong>242&ndash;254 tok/s</strong> single-stream decode across 12K&ndash;47K context on one Spark.</li>
+    </ul>
+
+    <h2 id="scaling">3. Single-Spark performance &amp; unified TP=1..4 slice-on-load RoCE v2 scaling</h2>
+    <p>A single <code>build/q4_engine</code> binary now runs across 1, 2, 3, or 4 NVIDIA DGX Sparks interconnected over 200 Gb/s ConnectX-7 RoCE v2 (<code>build/libspark_rdma_tp3.so</code>). Every rank reads the standard <code>TP = 1</code> checkpoint and V8 sidecar directory and slices its own tensor-parallel shard on load—requiring zero pre-sharded weight files. On 3-Spark clusters, the transport probes all links at startup and automatically configures either a closed 3-node ring or a 2-hop relay hub.</p>
+
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="v82-tp-table">
+      <div class="table-caption" id="v82-tp-table"><strong>Table 1.</strong> Measured ALDRISE Engine V8.2 performance across 1, 2, 3, and 4 NVIDIA DGX Sparks (<code>GB10 sm_121a</code>) from a single binary and standard <code>TP = 1</code> weight directory.</div>
+      <table class="booktabs release-comparison" aria-labelledby="v82-tp-table">
+        <thead>
+          <tr><th scope="col">Workload / Metric</th><th scope="col" class="num">1&times; Spark (TP=1)</th><th scope="col" class="num">2&times; Spark (TP=2)</th><th scope="col" class="num">3&times; Spark (TP=3)</th><th scope="col" class="num">4&times; Spark (TP=4)</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">UE5.8 C++ code decode (pure / E2E)</th><td class="num"><strong>414.9 tok/s</strong></td><td class="num">434.2 tok/s</td><td class="num">395.7 tok/s</td><td class="num"><strong>551.9 / 502.5 tok/s</strong></td></tr>
+          <tr><th scope="row">C++20 lock-free ring decode</th><td class="num">358.4 tok/s</td><td class="num">383.0 tok/s</td><td class="num">351.2 tok/s</td><td class="num">405.9 tok/s</td></tr>
+          <tr><th scope="row">Systems prose decode</th><td class="num">134.7 tok/s</td><td class="num">154.6 tok/s</td><td class="num">192.8 tok/s</td><td class="num">145.1 tok/s</td></tr>
+          <tr><th scope="row">Short-prompt median SSE TTFT</th><td class="num">28.4 ms</td><td class="num">25.5 ms</td><td class="num">30.1 ms</td><td class="num"><strong>22.3 ms</strong></td></tr>
+          <tr class="section-start"><th scope="row">1&times; Spark cold prefill (64K / 128K / 256K / 1M)</th><td class="num" colspan="4"><strong>15,828</strong> / <strong>15,594</strong> / <strong>15,059</strong> / <strong>11,555 tok/s</strong> (87.1 s across 1,006,810 tokens)</td></tr>
+          <tr><th scope="row">1&times; Spark 8-stream aggregate code decode</th><td class="num" colspan="4"><strong>437.4 tok/s</strong> median (<strong>451.2 tok/s</strong> peak)</td></tr>
+          <tr><th scope="row">1&times; Spark warm 50-turn 434K-token agent TTFT</th><td class="num" colspan="4"><strong>~57.4 ms flat</strong> (<strong>357.1M tok/s</strong> ARMv9 NEON BPE &middot; <strong>43.1M tok/s</strong> 256K prefix replay)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>4. First-token chat <code>logprobs</code>, checkpoint compatibility &amp; runtime controls</h2>
+    <ul>
+      <li><strong>First-token <code>/v1/chat/completions</code> <code>logprobs</code> (<code>top_logprobs 0..20</code>):</strong> Supported across both native <code>build/q4_http</code> and <code>server/server_ipc.py</code> for router and classifier workloads (<code>max_tokens: 1</code>, <code>stream: false</code>, <code>enable_thinking: false</code>), computing exact BF16 <code>lm_head</code> logits and FP64 log-softmax over all 248,320 tokens even on full prefix-cache hits.</li>
+      <li><strong>4-shard NVIDIA &amp; 11-shard RadixArk NVFP4 support + UMA page-cache eviction:</strong> Both launchers validate and load either checkpoint layout out of the box and immediately invoke <code>POSIX_FADV_DONTNEED</code> after <code>/health</code> readiness to preserve 42+ GiB of free unified memory headroom.</li>
+      <li><strong>Selective dense keep-out &amp; reasoning controls:</strong> Preserves caller <code>Q4_*</code> environment overrides (<code>Q4_MAX_THINK_TOKS</code>, <code>Q4_THINK_LOOP_BREAK</code>, <code>Q4_QTIP_KEEP_OUT_*</code>, <code>Q4_W10_GDN_PIPE</code>, <code>Q4_PF_SNAP_TAIL</code>) across launcher defaults, alongside offline single-GPU sharding verification via <code>build/tp_slice_parity</code> (~175 ms).</li>
+    </ul>
+
+    <h2 id="upgrade">5. Install, upgrade &amp; acknowledgments</h2>
+{V82_REPRO}
+    <p>Thanks to community contributors <a href="https://github.com/GottZ">@GottZ</a> (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/pull/26">#26</a>, <a href="https://github.com/Aldrise/aldrise-qwen4-spark/issues/25">#25</a>) and <a href="https://github.com/Blackwellboy">@Blackwellboy</a> (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/pull/15">#15</a>&ndash;<a href="https://github.com/Aldrise/aldrise-qwen4-spark/pull/21">#21</a>) for first-token chat log-probabilities, selective dense keep-out controls, socket retry hardening, and launcher overrides.</p>
+    <p><a href="/releases/v8-1/">V8.1 release notes</a> &middot; <a href="/releases/v8-0/">V8.0 architecture paper</a> &middot; <a href="/releases/">All releases</a></p>
+"""
+
+# ---------------------------------------------------------------------------
 # Page 5: Open source (/open-source/)
 # ---------------------------------------------------------------------------
 OPENSOURCE_BODY = f"""    <h1 class="page-title">Open source</h1>
-    <p class="page-deck">Build <a href="/releases/v8-1/">ALDRISE Engine V8.1</a> for Qwen4-35B-A3B on a single NVIDIA DGX Spark.</p>
-    <p>{V81_LINKS} &middot; <a href="/releases/v8-1/#comparison">Benchmarks</a></p>
+    <p class="page-deck">Build <a href="/releases/v8-2/">ALDRISE Engine V8.2</a> for Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks.</p>
+    <p>{V82_LINKS} &middot; <a href="/releases/v8-2/#scaling">Benchmarks</a></p>
 
-    <h2>Run V8.1 on a DGX Spark</h2>
-{V81_REPRO}
-    <p>The Python frontend supports OpenAI chat and completions, Anthropic Messages, streaming, tools and images. See the <a href="/releases/v8-1/#upgrade">QuickGate instructions</a> for testing the service in isolation. The engine uses the Apache-2.0 license. Checkpoint and sidecar licenses apply separately.</p>
-    <p>Maintaining V8.0? See the <a href="/releases/v8-0/#reproduce">archived build and launch guide</a> for its standard and precision modes.</p>
+    <h2>Run V8.2 on DGX Spark</h2>
+{V82_REPRO}
+    <p>The native C++17 frontend supports OpenAI chat and completions, Anthropic Messages, streaming, tools, first-token chat <code>logprobs</code>, and <code>/tokenize</code> with zero Docker or Python runtime dependencies; the companion containerized frontend adds GPU-preloaded <code>Qwen4ExpVisionModel</code> image support. The engine uses the Apache-2.0 license. Checkpoint and sidecar licenses apply separately.</p>
+    <p>Looking for earlier guides? See the <a href="/releases/v8-1/#upgrade">V8.1 release notes</a> or the <a href="/releases/v8-0/#reproduce">V8.0 architecture paper</a>.</p>
 
     <h2 id="citation">Cite this work</h2>
+    <pre><code>@misc{{aldrise2026v82,
+  title  = {{{V82_TITLE}}},
+  author = {{{{ALDRISE}}}},
+  year   = {{2026}},
+  month  = dec,
+  note   = {{Technical release notes, ALDRISE Engine V8.2}},
+  url    = {{https://aldrise.com/releases/v8-2/}}
+}}</code></pre>
     <pre><code>@misc{{aldrise2026v81,
   title  = {{{V81_TITLE}}},
   author = {{{{ALDRISE}}}},
@@ -1642,18 +1743,19 @@ CONTACT_BODY = """    <h1 class="page-title">Contact</h1>
 
 NOTFOUND_BODY = """    <h1 class="page-title">Page not found</h1>
     <p class="page-deck">The requested URL does not exist on aldrise.com.</p>
-    <p>Return to <a href="/">Home</a>, read the <a href="/releases/v8-1/">ALDRISE Engine V8.1 release notes</a>, browse the <a href="/releases/">release archive</a> or view our <a href="/open-source/">open-source projects</a>.</p>
+    <p>Return to <a href="/">Home</a>, read the <a href="/releases/v8-2/">ALDRISE Engine V8.2 release notes</a>, browse the <a href="/releases/">release archive</a> or view our <a href="/open-source/">open-source projects</a>.</p>
 """
 
 PAGES = [
-    ("index.html",                "",            V81_TITLE, "ALDRISE Engine V8.1 runs Qwen4-35B-A3B on one DGX Spark with 15,663 tok/s at 32K, a 1M context window and 0 GB of new weights for V8.0 users.", "/", "page-wrap", False, HOME_BODY),
-    ("research/index.html",       "research",    "Research — ALDRISE", "Research on phase routing, NVFP4 prefill and specialist drafting for ALDRISE Engine V8.1 on DGX Spark, with an archive of earlier papers.", "/research/", "page-wrap", False, RESEARCH_BODY),
-    ("releases/index.html",       "releases",    "Releases — ALDRISE", "ALDRISE Engine V8.1 technical notes, software and model weights with the V8.0, V5.9.2 and V5.8.5 release archive.", "/releases/", "page-wrap", False, RELEASES_BODY),
+    ("index.html",                "",            V82_TITLE, "ALDRISE Engine V8.2 runs Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks with 414.9 tok/s single-stream code decode (437.4 tok/s 8-stream) and 15,828 tok/s 64K cold prefill on one Spark, a native C++17 server with a 357.1M tok/s ARMv9 NEON tokenizer, and 0 GB of new weights.", "/", "page-wrap", False, HOME_BODY),
+    ("research/index.html",       "research",    "Research — ALDRISE", "Research on bare-metal C++17 serving, 0-ULP vocabulary bounds, phase-routed MoE verification, and multi-Spark RoCE v2 inference on DGX Spark.", "/research/", "page-wrap", False, RESEARCH_BODY),
+    ("releases/index.html",       "releases",    "Releases — ALDRISE", "ALDRISE Engine V8.2 technical notes, software and model weights with the V8.1, V8.0, V5.9.2 and V5.8.5 release archive.", "/releases/", "page-wrap", False, RELEASES_BODY),
+    ("releases/v8-2/index.html",  "releases",    V82_TITLE, "Native C++17 HTTP/SSE frontend, 357.1M tok/s ARMv9 NEON tokenizer (~57 ms TTFT at 434K context), 16-segment 0-ULP lm_head bounds, and unified TP=1..4 RoCE v2 scaling on NVIDIA DGX Spark.", "/releases/v8-2/", "page-wrap report-wrap", False, REPORT_V82_BODY),
     ("releases/v8-1/index.html",  "releases",    V81_TITLE, "One executable for Top-12 reasoning and Top-8 answers. Compare ALDRISE V8.1 with both V8.0 builds from 8K to 1M context on a single DGX Spark.", "/releases/v8-1/", "page-wrap report-wrap", False, REPORT_V81_BODY),
     ("releases/v8-0/index.html",  "releases",    V80_TITLE, "ALDRISE Engine V8.0 on one DGX Spark. Compare standard and precision operating modes, 15,373 tok/s NVFP4 prefill, specialist drafters and the BF16 verification audit.", "/releases/v8-0/", "page-wrap report-wrap", True, REPORT_V80_BODY),
     ("releases/v5-9/index.html",  "releases",    "ALDRISE Engine V5.9.2: #1 on SparkModelBench (96.7/100), 10,113 tok/s 32K Prefill, 226.7 ms NVMe Cold-Reboot Restore & Native Anthropic API — ALDRISE", "ALDRISE Engine V5.9.2 achieves 96.7/100 (#1) on SparkModelBench with 75.0/75.0 speed & fidelity, 10,112.5 tok/s 32K cold prefill, 226.7 ms 50K cold-reboot NVMe .asnap restore, built-in Anthropic /v1/messages SSE, 2,030.1 tok/s 64-stream serving, +0.0071 32K delta-NLL, and 309.4 tok/s cold code on one NVIDIA DGX Spark.", "/releases/v5-9/", "article-wrap", True, REPORT_V59_BODY),
     ("releases/v5-8-5/index.html","releases",    "ALDRISE Engine V5.8.5: Breaking the 273 GB/s wall — ALDRISE", "309 tok/s cold code, 1,846 tok/s repository edits, and a native 1M-token context pool for Qwen4-35B-A3B in 39.10 GiB on one NVIDIA DGX Spark.", "/releases/v5-8-5/", "article-wrap", True, REPORT_V585_BODY),
-    ("open-source/index.html",    "open-source", "Open source — ALDRISE", "Build ALDRISE Engine V8.1 for DGX Spark, reuse the V8.0 sidecars and select FP8 or BF16 KV at launch.", "/open-source/", "page-wrap report-wrap", False, OPENSOURCE_BODY),
+    ("open-source/index.html",    "open-source", "Open source — ALDRISE", "Build ALDRISE Engine V8.2 for 1 to 4 NVIDIA DGX Sparks with zero Docker or Python runtime dependencies and reuse V8.0/V8.1 sidecars.", "/open-source/", "page-wrap report-wrap", False, OPENSOURCE_BODY),
     ("about/index.html",          "about",       "About ALDRISE", "Aldridge Research in Intelligent Systems Engineering — independent AI systems research founded by Robert Aldridge.", "/about/", "page-wrap", False, ABOUT_BODY),
     ("contact/index.html",        "contact",     "Contact — ALDRISE", "Contact Aldridge Research in Intelligent Systems Engineering (ALDRISE).", "/contact/", "page-wrap", False, CONTACT_BODY),
     ("404.html",                  "",            "404 — ALDRISE", "Page not found on aldrise.com.", "/404.html", "page-wrap", False, NOTFOUND_BODY),

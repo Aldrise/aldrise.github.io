@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Releases — ALDRISE</title>
-  <meta name="description" content="ALDRISE Engine V8.1 technical notes, software and model weights with the V8.0, V5.9.2 and V5.8.5 release archive.">
+  <meta name="description" content="ALDRISE Engine V8.2 technical notes, software and model weights with the V8.1, V8.0, V5.9.2 and V5.8.5 release archive.">
   <link rel="canonical" href="https://aldrise.com/releases/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ALDRISE">
   <meta property="og:title" content="Releases — ALDRISE">
-  <meta property="og:description" content="ALDRISE Engine V8.1 technical notes, software and model weights with the V8.0, V5.9.2 and V5.8.5 release archive.">
+  <meta property="og:description" content="ALDRISE Engine V8.2 technical notes, software and model weights with the V8.1, V8.0, V5.9.2 and V5.8.5 release archive.">
   <meta property="og:url" content="https://aldrise.com/releases/">
-  <meta property="og:image" content="https://aldrise.com/assets/og-v81.png">
+  <meta property="og:image" content="https://aldrise.com/assets/og-v82.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="Releases — ALDRISE">
-  <meta name="twitter:description" content="ALDRISE Engine V8.1 technical notes, software and model weights with the V8.0, V5.9.2 and V5.8.5 release archive.">
-  <meta name="twitter:image" content="https://aldrise.com/assets/og-v81.png">
+  <meta name="twitter:description" content="ALDRISE Engine V8.2 technical notes, software and model weights with the V8.1, V8.0, V5.9.2 and V5.8.5 release archive.">
+  <meta name="twitter:image" content="https://aldrise.com/assets/og-v82.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,12 +48,17 @@
     <p class="page-deck">ALDRISE Engine releases, model-specific weight distributions, and technical reports.</p>
 
     <hr class="section-rule">
-    <div class="eyebrow-date">December 14, 2026 &middot; Current release &middot; Technical notes</div>
-    <h2 style="margin-top:4px;"><a href="/releases/v8-1/">ALDRISE Engine V8.1 — One binary for Qwen4-35B-A3B on DGX Spark</a></h2>
-    <p>V8.1 reads a cold 32K prompt at 15,663 tok/s and generates code at 276.1 tok/s. One binary switches from Top-12 reasoning to Top-8 answers. It reuses all 40 V8.0 sidecars.</p>
-    <p><a href="/releases/v8-1/"><strong>Read the release notes &rarr;</strong></a> &middot; <a href="/open-source/">Installation</a> &middot; <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.1.0">GitHub <code>v8.1.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">Weights on Hugging Face</a></p>
+    <div class="eyebrow-date">December 16, 2026 &middot; Current release &middot; Technical notes</div>
+    <h2 style="margin-top:4px;"><a href="/releases/v8-2/">ALDRISE Engine V8.2 — Bare-metal C++17 serving, 357M tok/s ARMv9 NEON tokenization, and TP=1..4 RDMA on DGX Spark</a></h2>
+    <p>V8.2 removes Docker and Python from the text serving path, reaches 414.9 tok/s single-stream code decode (437.4 tok/s across eight streams) and 15,828 tok/s 64K cold prefill on one DGX Spark, encodes 1M chat tokens in 2.80 ms (357.1M tok/s) for flat ~57 ms warm multi-turn TTFT out to 434K context, adds first-token chat <code>logprobs</code>, and scales a single binary across 1 to 4 Sparks over 200 Gb/s RoCE v2 (551.9 tok/s at TP=4) with 0 GB of new weights.</p>
+    <p><a href="/releases/v8-2/"><strong>Read the V8.2 release notes &rarr;</strong></a> &middot; <a href="/open-source/">Installation</a> &middot; <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.2.0">GitHub <code>v8.2.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">Weights on Hugging Face</a></p>
 
     <h2>Release archive</h2>
+    <hr class="section-rule">
+    <div class="eyebrow-date">December 14, 2026 &middot; Technical notes</div>
+    <h2 style="margin-top:4px;"><a href="/releases/v8-1/">ALDRISE Engine V8.1 — One binary for Qwen4-35B-A3B on DGX Spark</a></h2>
+    <p>V8.1 reads a cold 32K prompt at 15,663 tok/s and generates code at 276.1 tok/s. One binary switches from Top-12 reasoning to Top-8 answers. It reuses all 40 V8.0 sidecars.</p>
+    <p><a href="/releases/v8-1/"><strong>Read the V8.1 release notes &rarr;</strong></a> &middot; <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.1.0">GitHub <code>v8.1.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">Weights on Hugging Face</a></p>
     <hr class="section-rule">
     <div class="eyebrow-date">December 14, 2026 &middot; Systems and architecture paper</div>
     <h2 style="margin-top:4px;"><a href="/releases/v8-0/">ALDRISE Engine V8.0: 15,373 tok/s Disaggregated NVFP4 Prefill, Multi-Specialist Drafter Pools, and 0.34 ms SRAM Product-of-Experts Tree Decoding for Qwen4-35B-A3B on a Single DGX Spark</a></h2>

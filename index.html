@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ALDRISE Engine V8.1 — One binary for Qwen4-35B-A3B on DGX Spark</title>
-  <meta name="description" content="ALDRISE Engine V8.1 runs Qwen4-35B-A3B on one DGX Spark with 15,663 tok/s at 32K, a 1M context window and 0 GB of new weights for V8.0 users.">
+  <title>ALDRISE Engine V8.2 — Bare-metal C++17 serving, 357M tok/s ARMv9 NEON tokenization, and TP=1..4 RDMA on DGX Spark</title>
+  <meta name="description" content="ALDRISE Engine V8.2 runs Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks with 414.9 tok/s single-stream code decode (437.4 tok/s 8-stream) and 15,828 tok/s 64K cold prefill on one Spark, a native C++17 server with a 357.1M tok/s ARMv9 NEON tokenizer, and 0 GB of new weights.">
   <link rel="canonical" href="https://aldrise.com/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -12,15 +12,15 @@
 
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ALDRISE">
-  <meta property="og:title" content="ALDRISE Engine V8.1 — One binary for Qwen4-35B-A3B on DGX Spark">
-  <meta property="og:description" content="ALDRISE Engine V8.1 runs Qwen4-35B-A3B on one DGX Spark with 15,663 tok/s at 32K, a 1M context window and 0 GB of new weights for V8.0 users.">
+  <meta property="og:title" content="ALDRISE Engine V8.2 — Bare-metal C++17 serving, 357M tok/s ARMv9 NEON tokenization, and TP=1..4 RDMA on DGX Spark">
+  <meta property="og:description" content="ALDRISE Engine V8.2 runs Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks with 414.9 tok/s single-stream code decode (437.4 tok/s 8-stream) and 15,828 tok/s 64K cold prefill on one Spark, a native C++17 server with a 357.1M tok/s ARMv9 NEON tokenizer, and 0 GB of new weights.">
   <meta property="og:url" content="https://aldrise.com/">
-  <meta property="og:image" content="https://aldrise.com/assets/og-v81.png">
+  <meta property="og:image" content="https://aldrise.com/assets/og-v82.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
-  <meta name="twitter:title" content="ALDRISE Engine V8.1 — One binary for Qwen4-35B-A3B on DGX Spark">
-  <meta name="twitter:description" content="ALDRISE Engine V8.1 runs Qwen4-35B-A3B on one DGX Spark with 15,663 tok/s at 32K, a 1M context window and 0 GB of new weights for V8.0 users.">
-  <meta name="twitter:image" content="https://aldrise.com/assets/og-v81.png">
+  <meta name="twitter:title" content="ALDRISE Engine V8.2 — Bare-metal C++17 serving, 357M tok/s ARMv9 NEON tokenization, and TP=1..4 RDMA on DGX Spark">
+  <meta name="twitter:description" content="ALDRISE Engine V8.2 runs Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks with 414.9 tok/s single-stream code decode (437.4 tok/s 8-stream) and 15,828 tok/s 64K cold prefill on one Spark, a native C++17 server with a 357.1M tok/s ARMv9 NEON tokenizer, and 0 GB of new weights.">
+  <meta name="twitter:image" content="https://aldrise.com/assets/og-v82.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,37 +44,35 @@
   </header>
 
   <main class="page-wrap">
-    <div class="eyebrow-date">Qwen4-35B-A3B &middot; One NVIDIA DGX Spark &middot; 1M context</div>
-    <h1 class="page-title">ALDRISE Engine V8.1</h1>
-    <p class="release-lead">Read a 32K prompt in <strong>2.09 seconds</strong> at <strong>15,663 tok/s</strong>. One CUDA binary switches from twelve experts during reasoning to eight for answers. V8.0 users need <strong>0 GB</strong> of new weights.</p>
+    <div class="eyebrow-date">Qwen4-35B-A3B &middot; 1 to 4 NVIDIA DGX Sparks &middot; 1M context &middot; 0 Docker / 0 Python</div>
+    <h1 class="page-title">ALDRISE Engine V8.2</h1>
+    <p class="release-lead">Generate code at <strong>414.9 tok/s</strong> (<strong>437.4 tok/s</strong> across eight streams) and prefill 64K prompts at <strong>15,828 tok/s</strong> on a single NVIDIA DGX Spark—with a native C++17 HTTP/SSE stack, a <strong>357.1M tok/s</strong> ARMv9 NEON chat tokenizer, and slice-on-load scaling from 1 to 4 Sparks (<strong>551.9 tok/s</strong> at TP=4). V8.0 and V8.1 users need <strong>0 GB</strong> of new weights.</p>
     <div class="article-meta-bar">
-      <a href="/releases/v8-1/"><strong>Read the technical release notes &rarr;</strong></a>
-      <a href="/open-source/">Install V8.1</a>
-      <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.1.0">GitHub <code>v8.1.0</code></a>
+      <a href="/releases/v8-2/"><strong>Read the V8.2 technical release notes &rarr;</strong></a>
+      <a href="/open-source/">Install V8.2</a>
+      <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.2.0">GitHub <code>v8.2.0</code></a>
       <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">Hugging Face</a>
     </div>
-    <figure class="release-film" aria-label="ALDRISE Engine V8.1 overview">
-      <video autoplay loop muted playsinline controls preload="metadata" poster="/assets/og-v81.png"><source src="/assets/aldrise-v81-release.mp4" type="video/mp4"></video>
-      <figcaption>ALDRISE Engine V8.1 &middot; Silent release film &middot; <a href="/assets/aldrise-v81-release.mp4">Watch in 1080p at 60 fps</a></figcaption>
+    <figure class="release-film" aria-label="ALDRISE Engine V8.2 overview">
+      <video autoplay loop muted playsinline controls preload="metadata" poster="/assets/og-v82.png"><source src="/assets/aldrise-v82-release.mp4" type="video/mp4"></video>
+      <figcaption>ALDRISE Engine V8.2 &middot; 1080p60 release film (unmute for audio) &middot; <a href="/assets/aldrise-v82-release.mp4">Watch full 1080p60 MP4</a></figcaption>
     </figure>
 
     <div class="grid-2">
       <section>
-        <h2>From a prompt to a working session</h2>
-        <p>We build inference software for hardware a small team can own. V8.1 processes long prompts with NVFP4 and FP8. Four specialist drafters propose continuations that the same engine verifies.</p>
-        <p>Cold code generation reached <strong>276.1 tok/s</strong>. In a separate multi-turn coding session, warm turns reached <strong>308.5 tok/s</strong> with a <strong>40 ms</strong> time to first token at 15K context.</p>
-        <p><a href="/releases/v8-1/#routing">How phase routing works &rarr;</a></p>
+        <h2>Zero-Python bare-metal serving &amp; 57 ms 434K agent turns</h2>
+        <p>V8.2 replaces the containerized Python serving path with a standalone C++17 HTTP/SSE frontend (<code>build/q4_http</code>). A 64-byte single-cacheline lock-free word cache, parallel 9-core Grace ARMv9 BPE encoding, and NEON SIMD scanners encode 1M chat tokens bit-for-bit in <strong>2.80 ms</strong> (<strong>357.1M tok/s</strong>, 67&times; faster), holding warm turn-to-turn TTFT flat at <strong>~57 ms</strong> across 50-turn 434K-token coding sessions.</p>
+        <p><a href="/releases/v8-2/#tokenizer">How the ARMv9 NEON tokenizer works &rarr;</a></p>
       </section>
       <section>
-        <h2>One uninterrupted test session</h2>
-        <p>V8.1 scored <strong>92.8 SparkIndex</strong> in a local leaderboard preview with 20.0/20.0 fidelity, 15/15 decode checks, 24/24 two-hop retrievals and 10/12 quality tasks. The same service then passed all eight QuickGate checks at 1M context.</p>
-        <p>Compared with V8.0 standard, V8.1 read 32K prompts 4.1% faster and passed one more quality task. V8.0 standard retained the higher cold code rate.</p>
-        <p><a href="/releases/v8-1/#comparison">Compare V8.1 with both V8.0 builds &rarr;</a></p>
+        <h2>0-ULP kernels &amp; unified TP=1..4 RoCE v2 scaling</h2>
+        <p>16-segment outward-rounded SoA Cauchy&ndash;Schwarz <code>lm_head</code> bounds fit in <strong>15.89 MiB</strong> inside GB10&rsquo;s 24 MiB L2 cache with bit-identical teacher-forced NLL, while a single-kernel QSA <code>Top-512</code> selector removes 40 radix launches per decode step on long contexts (<strong>242&ndash;254 tok/s</strong> at 12K&ndash;47K context on one Spark). The same binary slices standard TP=1 weights on load across 1, 2, 3, or 4 Sparks over 200 Gb/s RoCE v2.</p>
+        <p><a href="/releases/v8-2/#scaling">Single-Spark and multi-Spark measurements &rarr;</a></p>
       </section>
     </div>
 
     <h2>Earlier releases</h2>
-    <p><a href="/releases/v8-0/">V8.0</a> &middot; <a href="/releases/v5-9-2/">V5.9.2</a> &middot; <a href="/releases/v5-8-5/">V5.8.5</a> &middot; <a href="/releases/">Release archive &rarr;</a></p>
+    <p><a href="/releases/v8-1/">V8.1</a> &middot; <a href="/releases/v8-0/">V8.0</a> &middot; <a href="/releases/v5-9-2/">V5.9.2</a> &middot; <a href="/releases/v5-8-5/">V5.8.5</a> &middot; <a href="/releases/">Release archive &rarr;</a></p>
 
   </main>
 

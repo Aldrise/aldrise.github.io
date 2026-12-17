@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Research — ALDRISE</title>
-  <meta name="description" content="Research on phase routing, NVFP4 prefill and specialist drafting for ALDRISE Engine V8.1 on DGX Spark, with an archive of earlier papers.">
+  <meta name="description" content="Research on bare-metal C++17 serving, 0-ULP vocabulary bounds, phase-routed MoE verification, and multi-Spark RoCE v2 inference on DGX Spark.">
   <link rel="canonical" href="https://aldrise.com/research/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ALDRISE">
   <meta property="og:title" content="Research — ALDRISE">
-  <meta property="og:description" content="Research on phase routing, NVFP4 prefill and specialist drafting for ALDRISE Engine V8.1 on DGX Spark, with an archive of earlier papers.">
+  <meta property="og:description" content="Research on bare-metal C++17 serving, 0-ULP vocabulary bounds, phase-routed MoE verification, and multi-Spark RoCE v2 inference on DGX Spark.">
   <meta property="og:url" content="https://aldrise.com/research/">
-  <meta property="og:image" content="https://aldrise.com/assets/og-v81.png">
+  <meta property="og:image" content="https://aldrise.com/assets/og-v82.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="Research — ALDRISE">
-  <meta name="twitter:description" content="Research on phase routing, NVFP4 prefill and specialist drafting for ALDRISE Engine V8.1 on DGX Spark, with an archive of earlier papers.">
-  <meta name="twitter:image" content="https://aldrise.com/assets/og-v81.png">
+  <meta name="twitter:description" content="Research on bare-metal C++17 serving, 0-ULP vocabulary bounds, phase-routed MoE verification, and multi-Spark RoCE v2 inference on DGX Spark.">
+  <meta name="twitter:image" content="https://aldrise.com/assets/og-v82.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,7 +50,7 @@
     <div class="grid-2-wide-left">
       <div>
         <p>Our work sits where model architecture meets memory bandwidth. We take one model and one machine at a time and ask how close we can get to the hardware&rsquo;s limit without losing a point of measured quality.</p>
-        <p>We built <a href="/releases/v8-1/"><strong>ALDRISE Engine V8.1</strong></a> for Qwen4-35B-A3B on a single NVIDIA DGX Spark. The model mixes recurrent and attention layers, four-stream hyper-connections, a 19 GiB embedding table, and 256 fine-grained experts. The machine has plenty of memory and very little bandwidth. Generic serving stacks struggle with that combination, which makes it a useful place to do research.</p>
+        <p>We built <a href="/releases/v8-2/"><strong>ALDRISE Engine V8.2</strong></a> for Qwen4-35B-A3B on NVIDIA DGX Spark. The model mixes recurrent and attention layers, four-stream hyper-connections, a 19 GiB embedding table, and 256 fine-grained experts. The machine has plenty of memory and very little bandwidth. Generic serving stacks struggle with that combination, which makes it a useful place to do research.</p>
       </div>
       <div>
         <div class="table-caption"><strong>Table 1.</strong> Current platform.</div>
@@ -60,16 +60,16 @@
             <tr><td>Chip</td><td>GB10 Blackwell, <code>sm_121a</code></td></tr>
             <tr><td>Memory</td><td>128 GB unified LPDDR5x</td></tr>
             <tr><td>Bandwidth</td><td>273 GB/s peak, 236 GB/s measured</td></tr>
-            <tr><td>CPU</td><td>10 Cortex-X925 performance cores at 3.9 GHz</td></tr>
-            <tr><td>Scale-out</td><td>Two Sparks over dual-rail 200G ConnectX-7 RoCE v2</td></tr>
+            <tr><td>CPU</td><td>20 Grace ARMv9.2 cores (10 Cortex-X925 + 10 Cortex-A725)</td></tr>
+            <tr><td>Scale-out</td><td>1 to 4 Sparks over dual-rail 200G ConnectX-7 RoCE v2</td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
-    <h2>Current release &mdash; <a href="/releases/v8-1/">ALDRISE Engine V8.1</a></h2>
-    <p>We now vary the number of experts with the phase of a reply. The <a href="/releases/v8-1/#comparison">single-Spark comparison</a> shows how this choice affects code generation, prompt processing and executable quality alongside changes to prefill precision.</p>
-    <p><a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.1.0">GitHub <code>v8.1.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">Weights on Hugging Face</a></p>
+    <h2>Current release &mdash; <a href="/releases/v8-2/">ALDRISE Engine V8.2</a></h2>
+    <p>V8.2 removes Docker and Python from the text critical path, introduces a 357.1M tok/s ARMv9 NEON lock-free BPE tokenizer for flat ~57 ms warm multi-turn agent TTFT out to 434K tokens, tightens exact <code>0-ULP</code> <code>lm_head</code> pruning to 16 L2-resident SoA segments, and scales a single binary across 1 to 4 Sparks with zero pre-sharded weight files.</p>
+    <p><a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.2.0">GitHub <code>v8.2.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">Weights on Hugging Face</a> &middot; <a href="/releases/v8-1/">V8.1 phase-routing notes</a></p>
 
     <h2>Architecture paper &mdash; <a href="/releases/v8-0/">ALDRISE Engine V8.0</a></h2>
     <p>How much faster can a coding agent read a repository, and what changes when it starts writing? We measure cold prefill from 8K to one million tokens, compare four resident specialist drafters with prompt-based copying, and trace how a change in the order of floating-point operations can alter a long answer even when every audited vocabulary projection agrees with BF16.</p>
