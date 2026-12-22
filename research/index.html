@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Research — ALDRISE</title>
-  <meta name="description" content="Research on lossless Pure-FP8 552B MoE inference, 0-ULP weight &amp; vocabulary codecs, ARM NEON tokenization, phase-routed MoE verification, and multi-Spark RoCE v2 scaling on DGX Spark.">
+  <meta name="description" content="Research on stock-weight 552B MoE inference, lossless FP8/BF16 decode, 0-ULP weight &amp; vocabulary codecs, ARM NEON tokenization, phase-routed MoE verification, and multi-Spark RoCE v2 scaling on DGX Spark.">
   <link rel="canonical" href="https://aldrise.com/research/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="Research — ALDRISE">
-  <meta name="twitter:description" content="Research on lossless Pure-FP8 552B MoE inference, 0-ULP weight &amp; vocabulary codecs, ARM NEON tokenization, and multi-Spark RoCE v2 inference on DGX Spark.">
+  <meta name="twitter:description" content="Research on stock-weight 552B MoE inference, lossless FP8/BF16 decode, 0-ULP weight &amp; vocabulary codecs, ARM NEON tokenization, and multi-Spark RoCE v2 inference on DGX Spark.">
   <meta name="twitter:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,7 +50,7 @@
     <div class="grid-2-wide-left">
       <div>
         <p>Our work sits where model architecture meets memory bandwidth. We take one model and one machine at a time and ask how close we can get to the hardware&rsquo;s limit without losing a point of measured quality.</p>
-        <p>We built <a href="/research/dsv41-v2/"><strong>ALDRISE Engine DSV41 V2</strong></a> for 100% lossless 552B <code>DeepSeek-V4.1-Flash-1214</code> across 4&times; DGX Sparks over dual-rail 400G RoCE v2, alongside <a href="/releases/v8-2/"><strong>ALDRISE Engine V8.2</strong></a> for <code>Qwen4-35B-A3B</code> across 1&ndash;4 Sparks. Both architectures combine sparse experts, long-context attention, and tight memory-bandwidth envelopes where generic serving stacks leave most of the silicon idle.</p>
+        <p>We built <a href="/research/dsv41-v2/"><strong>ALDRISE Engine DSV41 V2</strong></a> for unmodified stock 552B <code>DeepSeek-V4.1-Flash-1214</code> (lossless FP8/BF16 decode &amp; exact NSA KV) across 4&times; DGX Sparks over dual-rail 400G RoCE v2, alongside <a href="/releases/v8-2/"><strong>ALDRISE Engine V8.2</strong></a> for <code>Qwen4-35B-A3B</code> across 1&ndash;4 Sparks. Both architectures combine sparse experts, long-context attention, and tight memory-bandwidth envelopes where generic serving stacks leave most of the silicon idle.</p>
       </div>
       <div>
         <div class="table-caption"><strong>Table 1.</strong> Current platform.</div>
@@ -68,7 +68,7 @@
     </div>
 
     <h2>Architecture paper &mdash; <a href="/research/dsv41-v2/">ALDRISE Engine DSV41 V2 (DeepSeek-V4.1-Flash-1214)</a></h2>
-    <p>How do four desktop GB10 nodes serve 100% unmodified stock 552B/18B-active <code>DeepSeek-V4.1-Flash-1214</code> with zero target quantization shortcuts and zero register spills? We document 19,079 tok/s cold Pure-FP8 prefill at 131K, reversible 0-ULP <code>FP8H-P2144</code> / <code>BF16X-A5</code> weight codecs, 95.3 MiB 4-bit <code>g16</code> HeadScreen bounds (&minus;380 &micro;s/step, 0-ULP exact), 1.87 GB/s SieveTok ARM NEON BPE tokenization, 99.998% Thinking OFF&rarr;ON 60K KV cache reuse (3,644 ms &rarr; 116 ms TTFT), switched <code>TOPO_MESH_4</code> RoCE v2 synthesis, and our published negative results.</p>
+    <p>How do four desktop GB10 nodes serve 100% unmodified stock 552B/18B-active <code>DeepSeek-V4.1-Flash-1214</code> with lossless native FP8/BF16 decode, exact NSA KV, and zero register spills? We document <code>MXFP4&times;MXFP4</code> (<code>v2.0.0</code>, 19,079 tok/s at 131K, <code>+0.0050</code> NLL) and strict <code>MXFP8&times;MXFP4</code> (<code>DSV41_PF_MOE_FP4=0</code>) prefill paths, reversible 0-ULP <code>FP8H-P2144</code> / <code>BF16X-A5</code> weight codecs, 95.3 MiB 4-bit <code>g16</code> HeadScreen bounds (&minus;380 &micro;s/step, 0-ULP exact), 1.87 GB/s SieveTok ARM NEON BPE tokenization, 99.998% Thinking OFF&rarr;ON 60K KV cache reuse (3,644 ms &rarr; 116 ms TTFT), switched <code>TOPO_MESH_4</code> RoCE v2 synthesis, and our published negative results.</p>
     <p><a href="/research/dsv41-v2/"><strong>Read the DSV41 V2 architecture paper &rarr;</strong></a> &middot; Systems and architecture technical report, December 21, 2026.</p>
     <p><a href="/releases/dsv41-v2/">Release notes &amp; video</a> &middot; <a href="https://github.com/Aldrise/aldrise-dsv41-spark/tree/v2.0.0">GitHub <code>v2.0.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Optional HF overlay</a></p>
 

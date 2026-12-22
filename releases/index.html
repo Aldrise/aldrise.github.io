@@ -49,8 +49,8 @@
 
     <hr class="section-rule">
     <div class="eyebrow-date">December 21, 2026 &middot; Current release &middot; Technical notes</div>
-    <h2 style="margin-top:4px;"><a href="/releases/dsv41-v2/">ALDRISE Engine DSV41 V2 &mdash; 100% Lossless Pure-FP8 DeepSeek-V4.1-Flash on 4&times; DGX Spark</a></h2>
-    <p>DSV41 V2 (<code>v2.0.0</code>) runs 100% unmodified stock <code>DeepSeek-V4.1-Flash-1214</code> (552B / 18B active) across 4&times; NVIDIA DGX Sparks in pure C++17 and stock CUDA 13.0&mdash;reaching 19,079 tok/s 131K Pure-FP8 cold prefill (18,384 tok/s at 262K), 119.4 tok/s B=1 code, 205.7 tok/s structured, 169.5&ndash;252.7 tok/s cold full-file code edits, 99.998% Thinking OFF&rarr;ON 60K KV cache reuse (116 ms TTFT), 1.87 GB/s SieveTok ARM NEON BPE, and switched <code>TOPO_MESH_4</code> RoCE v2 support with 0.000000 &Delta; NLL.</p>
+    <h2 style="margin-top:4px;"><a href="/releases/dsv41-v2/">ALDRISE Engine DSV41 V2 &mdash; Stock-Weight DeepSeek-V4.1-Flash on 4&times; DGX Spark</a></h2>
+    <p>DSV41 V2 (<code>v2.0.0</code>) runs 100% unmodified stock <code>DeepSeek-V4.1-Flash-1214</code> (552B / 18B active) across 4&times; NVIDIA DGX Sparks in pure C++17 and stock CUDA 13.0&mdash;with lossless FP8/BF16 decode, exact NSA KV, 119.4 tok/s B=1 code, 205.7 tok/s structured, 169.5&ndash;252.7 tok/s cold full-file code edits, 99.998% Thinking OFF&rarr;ON 60K KV reuse (116 ms TTFT), 1.87 GB/s SieveTok ARM NEON BPE, switched <code>TOPO_MESH_4</code> RoCE v2, and 19,079 tok/s 131K cold prefill (<code>DSV41_PF_MOE_FP4=1</code>, <code>+0.0050</code> NLL; strict <code>MXFP8&times;MXFP4</code> prefill via <code>DSV41_PF_MOE_FP4=0</code>).</p>
     <p><a href="/releases/dsv41-v2/"><strong>Read the DSV41 V2 release notes &rarr;</strong></a> &middot; <a href="/open-source/">Installation</a> &middot; <a href="https://github.com/Aldrise/aldrise-dsv41-spark/tree/v2.0.0">GitHub <code>v2.0.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Optional overlay on Hugging Face</a></p>
 
     <hr class="section-rule">

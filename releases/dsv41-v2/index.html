@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ALDRISE Engine DSV41 V2 — 100% Lossless Pure-FP8 DeepSeek-V4.1-Flash on 4&times; DGX Spark</title>
-  <meta name="description" content="Pure C++17 / CUDA 13 engine for unmodified stock DeepSeek-V4.1-Flash-1214 across 4x NVIDIA DGX Sparks: 19,079 tok/s 131K cold prefill, 252.7 tok/s code edits, 99.998% Thinking OFF->ON 60K KV reuse, 1.87 GB/s SieveTok ARM NEON BPE, and switched TOPO_MESH_4 RoCE v2.">
+  <title>ALDRISE Engine DSV41 V2 — Stock-Weight DeepSeek-V4.1-Flash on 4&times; DGX Spark</title>
+  <meta name="description" content="Pure C++17 / CUDA 13 engine for unmodified stock DeepSeek-V4.1-Flash-1214 across 4x NVIDIA DGX Sparks: lossless FP8/BF16 decode, exact NSA KV, 19,079 tok/s 131K cold prefill (DSV41_PF_MOE_FP4=1; strict MXFP8xMXFP4 via =0), 252.7 tok/s code edits, and 99.998% Thinking OFF->ON 60K KV reuse.">
   <link rel="canonical" href="https://aldrise.com/releases/dsv41-v2/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -12,14 +12,14 @@
 
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ALDRISE">
-  <meta property="og:title" content="ALDRISE Engine DSV41 V2 — 100% Lossless Pure-FP8 DeepSeek-V4.1-Flash on 4&times; DGX Spark">
-  <meta property="og:description" content="Pure C++17 / CUDA 13 engine for unmodified stock DeepSeek-V4.1-Flash-1214 across 4x NVIDIA DGX Sparks: 19,079 tok/s 131K cold prefill, 252.7 tok/s code edits, 99.998% Thinking OFF->ON 60K KV reuse, 1.87 GB/s SieveTok ARM NEON BPE, and switched TOPO_MESH_4 RoCE v2.">
+  <meta property="og:title" content="ALDRISE Engine DSV41 V2 — Stock-Weight DeepSeek-V4.1-Flash on 4&times; DGX Spark">
+  <meta property="og:description" content="Pure C++17 / CUDA 13 engine for unmodified stock DeepSeek-V4.1-Flash-1214 across 4x NVIDIA DGX Sparks: lossless FP8/BF16 decode, exact NSA KV, 19,079 tok/s 131K cold prefill (DSV41_PF_MOE_FP4=1; strict MXFP8xMXFP4 via =0), 252.7 tok/s code edits, and 1.87 GB/s SieveTok ARM NEON BPE.">
   <meta property="og:url" content="https://aldrise.com/releases/dsv41-v2/">
   <meta property="og:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
-  <meta name="twitter:title" content="ALDRISE Engine DSV41 V2 — 100% Lossless Pure-FP8 DeepSeek-V4.1-Flash on 4&times; DGX Spark">
-  <meta name="twitter:description" content="Pure C++17 / CUDA 13 engine for unmodified stock DeepSeek-V4.1-Flash-1214 across 4x NVIDIA DGX Sparks: 19,079 tok/s 131K cold prefill, 252.7 tok/s code edits, 99.998% Thinking OFF->ON 60K KV reuse, and 1.87 GB/s SieveTok NEON BPE.">
+  <meta name="twitter:title" content="ALDRISE Engine DSV41 V2 — Stock-Weight DeepSeek-V4.1-Flash on 4&times; DGX Spark">
+  <meta name="twitter:description" content="Pure C++17 / CUDA 13 engine for unmodified stock DeepSeek-V4.1-Flash-1214 across 4x NVIDIA DGX Sparks: lossless FP8/BF16 decode, exact NSA KV, 19,079 tok/s 131K cold prefill (DSV41_PF_MOE_FP4=1; strict MXFP8xMXFP4 via =0), and 99.998% Thinking OFF->ON 60K KV reuse.">
   <meta name="twitter:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,12 +45,13 @@
 
   <main class="page-wrap report-wrap">
     <div class="eyebrow-date"><time datetime="2026-12-21">21 December 2026</time> &middot; Technical release notes</div>
-    <h1 class="article-title">ALDRISE Engine DSV41 V2 &mdash; 100% Lossless Pure-FP8 DeepSeek-V4.1-Flash on 4&times; DGX Spark</h1>
-    <p class="release-lead">ALDRISE Engine DSV41 V2 (<code>v2.0.0</code>) runs <strong>100% unmodified stock <code>deepseek-ai/DeepSeek-V4.1-Flash-1214</code></strong> (552B total / 18B active) across <strong>4&times; NVIDIA DGX Sparks</strong> (<code>GB10 sm_121a</code>, Dual-Rail 400G RoCE v2) in pure C++17 and stock CUDA 13.0&mdash;delivering <strong>19,079 tok/s</strong> cold Pure-FP8 prefill at 131K (<strong>18,384 tok/s</strong> at 262K), <strong>119.4 tok/s</strong> B=1 code and <strong>205.7 tok/s</strong> structured decode, <strong>169.5&ndash;252.7 tok/s</strong> cold full-file code edits, <strong>99.998%</strong> KV cache reuse across Thinking OFF&rarr;ON toggles at 60K (<strong>116 ms</strong> TTFT), and <strong>0.000000 &Delta;</strong> prompt NLL with zero Python runtime.</p>
+    <h1 class="article-title">ALDRISE Engine DSV41 V2 &mdash; Stock-Weight DeepSeek-V4.1-Flash on 4&times; DGX Spark</h1>
+    <p class="release-lead">ALDRISE Engine DSV41 V2 (<code>v2.0.0</code>) runs <strong>100% unmodified stock <code>deepseek-ai/DeepSeek-V4.1-Flash-1214</code></strong> (552B total / 18B active) across <strong>4&times; NVIDIA DGX Sparks</strong> (<code>GB10 sm_121a</code>, Dual-Rail 400G RoCE v2) in pure C++17 and stock CUDA 13.0&mdash;delivering <strong>lossless native FP8/BF16 decode</strong> and exact NSA KV, <strong>119.4 tok/s</strong> B=1 code and <strong>205.7 tok/s</strong> structured decode, <strong>169.5&ndash;252.7 tok/s</strong> cold full-file code edits, <strong>99.998%</strong> KV reuse across Thinking OFF&rarr;ON toggles at 60K (<strong>116 ms</strong> TTFT), and <strong>19,079 tok/s</strong> cold prefill at 131K with zero Python runtime.</p>
+    <p><strong>Precision correction (Dec 22, 2026):</strong> Earlier wording on this page described <code>v2.0.0</code> prefill as &ldquo;100% lossless Pure-FP8&rdquo;. While target weights are 100% unmodified stock, decode (<code>rows &le; 64</code>) is strictly native FP8/BF16 (<code>DEC_FP4=0</code>), and dense prefill projections remain Pure-FP8, the shipped <code>configs/golden_w70_flags.json</code> preset enables <code>DSV41_PF_MOE_FP4=1</code> (dynamic <code>MXFP4&times;MXFP4</code> routed-MoE prefill activations for <code>rows &gt; 64</code>, plus FP8 collective wire <code>V2_RS_FP8=1</code> / <code>V2_KV_AG_FP8=1</code> on layers 2..38), which accounts for our <code>+0.0050</code> prompt NLL delta vs FP8 reference (<code>short 1.300468</code> / <code>32K 0.556989</code>). For strict zero-FP4-activation prefill (<code>MXFP8&times;MXFP4</code> via <code>v2_tma_moe.cuh</code>), set <code>DSV41_PF_MOE_FP4=0 DSV41_V2_RS_FP8=0 DSV41_V2_KV_AG_FP8=0</code>&mdash;which is becoming the default in <code>v2.0.1</code>.</p>
     <div class="article-meta-bar">
       <a href="/research/dsv41-v2/"><strong>Read the research paper &rarr;</strong></a>
       <a href="#benchmarks">Offline benchmarks</a>
-      <a href="#kernels">Lossless Pure-FP8 kernels</a>
+      <a href="#kernels">Blackwell kernels &amp; precision</a>
       <a href="#agents">SieveTok &amp; 99.998% KV reuse</a>
       <a href="#install">Build &amp; launch</a>
       <a href="https://github.com/Aldrise/aldrise-dsv41-spark/tree/v2.0.0">GitHub <code>v2.0.0</code></a>
@@ -61,8 +62,8 @@
       <figcaption>ALDRISE Engine DSV41 V2 &middot; 1080p60 release film (unmute for audio) &middot; <a href="/assets/aldrise-dsv41-v2-release.mp4">Watch full 1080p60 MP4</a></figcaption>
     </figure>
 
-    <h2 id="benchmarks">1. Strictly-offline performance (4&times; headless DGX Spark, Pure Native FP8)</h2>
-    <p>Every measurement below was captured strictly offline on 4&times; headless NVIDIA DGX Sparks (128 GiB unified LPDDR5X each) against unmodified stock <code>DeepSeek-V4.1-Flash-1214</code> weights with <code>configs/golden_w70_flags.json</code> (<code>DEC_FP4=0</code>, <code>FP4_MODE=0</code>, <code>PF_DENSE_FP4=0</code>, <code>PF_SHARED_FP4=0</code>, <code>PF_WOA_FP4=0</code>, <code>PF_ATTN_KV_FP4=0</code>, <code>PF_WQB_NVF4_Q=0</code>), stock CUDA 13.0, and <code>FastBoot</code> cold startup in <strong>28.05 s</strong> (4/4 pack hits).</p>
+    <h2 id="benchmarks">1. Strictly-offline performance (4&times; headless DGX Spark, <code>v2.0.0</code>)</h2>
+    <p>Every measurement below was captured strictly offline on 4&times; headless NVIDIA DGX Sparks (128 GiB unified LPDDR5X each) against unmodified stock <code>DeepSeek-V4.1-Flash-1214</code> weights with <code>configs/golden_w70_flags.json</code> (lossless FP8/BF16 decode <code>DEC_FP4=0</code>, Pure-FP8 dense prefill <code>PF_DENSE_FP4=0</code> / <code>PF_SHARED_FP4=0</code> / <code>PF_WOA_FP4=0</code> / <code>PF_ATTN_KV_FP4=0</code> / <code>PF_WQB_NVF4_Q=0</code>, dynamic <code>MXFP4&times;MXFP4</code> routed-MoE prefill activations <code>DSV41_PF_MOE_FP4=1</code>), stock CUDA 13.0, and <code>FastBoot</code> cold startup in <strong>28.05 s</strong> (4/4 pack hits). Set <code>DSV41_PF_MOE_FP4=0</code> for strict <code>MXFP8&times;MXFP4</code> prefill activations.</p>
 
     <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dsv41-bench-table">
       <div class="table-caption" id="dsv41-bench-table"><strong>Table 1.</strong> Verified strictly-offline ALDRISE Engine DSV41 V2 (<code>v2.0.0</code>) throughput, latency, and fidelity across 4&times; NVIDIA DGX Sparks (<code>TP = 4</code>).</div>
@@ -71,21 +72,21 @@
           <tr><th scope="col">Workload / Metric</th><th scope="col" class="num">Measured (<code>v2.0.0</code>)</th><th scope="col">Notes</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">Cold Pure-FP8 prefill (8K / 32K)</th><td class="num"><strong>13,533</strong> / <strong>18,151 tok/s</strong></td><td>Warm replay 4&ndash;13 ms (up to 3.08M tok/s)</td></tr>
-          <tr><th scope="row">Cold Pure-FP8 prefill (65K / 131K / 262K)</th><td class="num"><strong>18,947</strong> / <strong>19,079</strong> / <strong>18,384 tok/s</strong></td><td>Warm replay 15&ndash;54 ms (up to 4.95M tok/s)</td></tr>
+          <tr><th scope="row">Cold prefill &middot; 8K / 32K (<code>PF_MOE_FP4=1</code>)</th><td class="num"><strong>13,533</strong> / <strong>18,151 tok/s</strong></td><td>Warm replay 4&ndash;13 ms (up to 3.08M tok/s)</td></tr>
+          <tr><th scope="row">Cold prefill &middot; 65K / 131K / 262K (<code>PF_MOE_FP4=1</code>)</th><td class="num"><strong>18,947</strong> / <strong>19,079</strong> / <strong>18,384 tok/s</strong></td><td>Warm replay 15&ndash;54 ms (up to 4.95M tok/s)</td></tr>
           <tr class="section-start"><th scope="row">B=1 decode (Code / Prose / Structured, T=0)</th><td class="num"><strong>119.4</strong> / <strong>72.8&ndash;79.8</strong> / <strong>205.7 tok/s</strong></td><td>15/15 output gates PASS (9.55 tok/ev structured)</td></tr>
           <tr><th scope="row">5-tier cold full-file code edits (100L &rarr; 5,000L)</th><td class="num"><strong>169.5 &rarr; 252.7 tok/s</strong></td><td>169.5 &middot; 171.6 &middot; 174.9 &middot; 180.2 &middot; 252.7 tok/s (32K out)</td></tr>
           <tr><th scope="row">Staggered C4 (4&times; 15.5K in, 400 out)</th><td class="num"><strong>15.17&ndash;15.43 s</strong></td><td>Best 14.90 s &middot; max gap 1.11&ndash;1.39 s &middot; 100% complete</td></tr>
           <tr><th scope="row">Concurrent throughput (C1 / C2 / C4 / C8)</th><td class="num"><strong>95.9 / 113.9 / 173.9 / 270.3 tok/s</strong></td><td>Spike-free C8 TTFT 0.453&ndash;0.504 s</td></tr>
           <tr class="section-start"><th scope="row">60K &ldquo;Thinking OFF &rarr; ON&rdquo; KV cache reuse</th><td class="num"><strong>59,835 / 59,836 (99.998%)</strong></td><td>TTFT 3,644 ms &rarr; <strong>116.0 ms</strong> (<strong>31.4&times;</strong> speedup)</td></tr>
           <tr><th scope="row">SieveTok ARM NEON BPE tokenizer</th><td class="num"><strong>1.87 GB/s</strong> steady (1.72 GB/s cold)</td><td>0 mismatches across 453,975 tokens (61/61 HF exact)</td></tr>
-          <tr><th scope="row">Fidelity (2-hop needles &amp; exact prompt NLL)</th><td class="num"><strong>24 / 24</strong> &middot; <strong>0.000000 &Delta; NLL</strong></td><td>Short 1.300468 / 32K 0.556989 &middot; 1M context &amp; output</td></tr>
+          <tr><th scope="row">Fidelity (2-hop needles &amp; prompt NLL)</th><td class="num"><strong>24 / 24</strong> &middot; <strong>+0.0050 NLL</strong></td><td>Short 1.300468 / 32K 0.556989 (<code>PF_MOE_FP4=1</code>) &middot; 1M context</td></tr>
         </tbody>
       </table>
     </div>
 
-    <h2 id="kernels">2. 100% lossless Pure-FP8 Blackwell kernels &amp; 0-ULP codecs</h2>
-    <p>DSV41 V2 preserves every single target weight and activation format of stock <code>DeepSeek-V4.1-Flash-1214</code>—with <strong>0 compiler warnings</strong> and <strong>0 <code>LOCAL</code> register spills</strong> across all 3,902 CUDA device functions:</p>
+    <h2 id="kernels">2. Blackwell kernels, 0-ULP weight codecs &amp; prefill/decode precision</h2>
+    <p>DSV41 V2 loads 100% unmodified stock <code>DeepSeek-V4.1-Flash-1214</code> weights, runs strictly native FP8/BF16 decode (<code>DEC_FP4=0</code>) and exact NSA KV, and offers both dynamic <code>MXFP4&times;MXFP4</code> (<code>DSV41_PF_MOE_FP4=1</code>) and strict <code>MXFP8&times;MXFP4</code> (<code>DSV41_PF_MOE_FP4=0</code>) routed-MoE prefill kernels&mdash;with <strong>0 compiler warnings</strong> and <strong>0 <code>LOCAL</code> register spills</strong> across all 3,902 CUDA device functions:</p>
     <ul>
       <li><strong>0-ULP lossless weight codecs (<code>FP8H-P2144</code> / <code>BF16X-A5</code>) &amp; 4-bit <code>g16</code> HeadScreen:</strong> Reduces LPDDR5X bandwidth across dense, shared FFN, router, Engram, and BF16 <code>lm_head</code> (<code>&minus;75.6 MiB</code> VRAM, <code>&minus;380 &micro;s/step</code> head latency) using 16-segment outward-rounded Cauchy&ndash;Schwarz bounds and cross-rank global lower bounds with zero `.pack` rebuild and 0-ULP exact winners.</li>
       <li><strong>Unified decode &amp; continuous batching (<code>M = 1..64</code>):</strong> Combines multi-CTA <code>par192</code> router+plan, 2-stream <code>tc_gate_up</code>, dynamic <code>PCTree</code> + 3-tier <code>B=5/7/15</code> drafting, dynamic <code>DraftArgs</code> <code>slot_rings</code> (eliminating CUDA graph LRU thrash), post-accept selective <code>seed_scratch</code>, vectorized <code>blockIdx.z = slot</code> short-prefill attention (960 &rarr; 120 launches), and <code>W57</code> RDMA spin-sync + cancel.</li>
