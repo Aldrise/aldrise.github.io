@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ALDRISE Engine DSV41 V2: 19,079 tok/s Lossless Pure-FP8 Prefill, 0-ULP Codecs, SieveTok ARM NEON Tokenization, and 99.998% Thinking-Toggle KV Continuity for 552B DeepSeek-V4.1-Flash across 4&times; DGX Spark</title>
+  <meta name="description" content="Systems and architecture paper for ALDRISE Engine DSV41 V2 on 4x NVIDIA DGX Spark (GB10 sm_121a): 100% unmodified stock DeepSeek-V4.1-Flash-1214, 19,079 tok/s Pure-FP8 prefill, 0-ULP FP8H/BF16X codecs and 4-bit g16 HeadScreen, 1.87 GB/s SieveTok NEON BPE, 99.998% Thinking OFF->ON 60K KV reuse, switched TOPO_MESH_4 RoCE v2, and negative results.">
+  <link rel="canonical" href="https://aldrise.com/research/dsv41-v2/">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="ALDRISE">
+  <meta property="og:title" content="ALDRISE Engine DSV41 V2: 19,079 tok/s Lossless Pure-FP8 Prefill, 0-ULP Codecs, and 99.998% Thinking-Toggle KV Continuity for 552B DeepSeek-V4.1-Flash across 4&times; DGX Spark">
+  <meta property="og:description" content="Systems and architecture paper for ALDRISE Engine DSV41 V2 on 4x NVIDIA DGX Spark (GB10 sm_121a): 0.000000 delta NLL lossless Pure-FP8 prefill &amp; decode, 0-ULP codecs, SieveTok ARM NEON BPE, switched TOPO_MESH_4 RoCE v2, and negative results.">
+  <meta property="og:url" content="https://aldrise.com/research/dsv41-v2/">
+  <meta property="og:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@AldriseAI">
+  <meta name="twitter:title" content="ALDRISE Engine DSV41 V2: Systems &amp; Architecture Paper (4&times; DGX Spark)">
+  <meta name="twitter:description" content="19,079 tok/s Pure-FP8 prefill, 0-ULP codecs, 1.87 GB/s SieveTok NEON BPE, 99.998% Thinking OFF->ON 60K KV reuse, and published negative results on 4x NVIDIA DGX Spark.">
+  <meta name="twitter:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" class="brand-link" aria-label="ALDRISE Home">
+      <img src="/assets/logo-mark.png" alt="ALDRISE mark" class="brand-mark">
+      <img src="/assets/logo-wordmark.png" alt="ALDRISE" class="brand-wordmark">
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/research/" class="active">Research</a>
+      <a href="/releases/">Releases</a>
+      <a href="/open-source/">Open source</a>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="https://github.com/Aldrise" class="btn-github" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="page-wrap report-wrap">
+    <div class="eyebrow-date"><time datetime="2026-12-21">21 December 2026</time> &middot; ALDRISE Engine Technical Report</div>
+    <h1 class="article-title">ALDRISE Engine DSV41 V2: 19,079 tok/s Lossless Pure-FP8 Prefill, 0-ULP Codecs, SieveTok ARM NEON Tokenization, and 99.998% Thinking-Toggle KV Continuity for 552B DeepSeek-V4.1-Flash across 4&times; DGX Spark</h1>
+    <p class="page-deck">How four desktop GB10 nodes connected over dual-rail 400G ConnectX-7 RoCE v2 serve 100% unmodified stock <code>DeepSeek-V4.1-Flash-1214</code> with zero target quantization shortcuts, zero Python runtime, zero register spills across 3,902 CUDA kernels, and sub-120 ms TTFT across 60K thinking-mode transitions.</p>
+
+    <div class="article-meta-bar">
+      <span><strong>ALDRISE</strong> &middot; Systems and architecture</span>
+      <span><a href="https://github.com/Aldrise/aldrise-dsv41-spark/tree/v2.0.0">Aldrise/aldrise-dsv41-spark @ v2.0.0</a></span>
+      <span><a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Optional HF overlay</a></span>
+      <span><a href="/releases/dsv41-v2/">Release notes &amp; video</a></span>
+    </div>
+
+    <div class="toc-box">
+      <div class="toc-title">Contents</div>
+      <ol>
+        <li><a href="#sec-1">Abstract and hardware&ndash;model envelope</a></li>
+        <li><a href="#sec-2">Pure-FP8 prefill and exact NSA long-context execution</a></li>
+        <li><a href="#sec-3">0-ULP reversible weight codecs and 4-bit g16 HeadScreen</a></li>
+        <li><a href="#sec-4">Unified speculative verification (M = 1..64) and continuous batching</a></li>
+        <li><a href="#sec-5">SieveTok ARM NEON BPE, 99.998% Thinking-toggle KV reuse, and switched TOPO_MESH_4</a></li>
+        <li><a href="#sec-6">Negative results, static qualification, and reproducibility</a></li>
+      </ol>
+    </div>
+
+    <h2 id="sec-1">1. Abstract and hardware&ndash;model envelope</h2>
+    <p><strong>Abstract.</strong> Serving a 552-billion-parameter Mixture-of-Experts model (18B active parameters per token) across four desktop NVIDIA DGX Sparks (<code>GB10 sm_121a</code>, 128 GiB unified LPDDR5X and 273 GB/s peak / 236 GB/s measured memory bandwidth per node) exposes three simultaneous physical walls: tight per-rank unified memory capacity (~112 GiB resident per Spark for weights, Engram tables, and KV pools leaving 11&ndash;16 GiB of UMA headroom), severe single-stream decode bandwidth scarcity across 40 Transformer layers plus Multi-Token Prediction (MTP) drafting, and microsecond-sensitive cross-node synchronization over dual-rail 200 Gb/s ConnectX-7 RoCE v2.</p>
+    <p>We present <strong>ALDRISE Engine DSV41 V2</strong> (<code>v2.0.0</code>), a standalone C++17 and stock CUDA 13.0 execution engine and zero-Python OpenAI + Anthropic serving frontend that runs <strong>100% unmodified stock <code>deepseek-ai/DeepSeek-V4.1-Flash-1214</code></strong> target weights without lossy target quantization (<code>DEC_FP4=0</code>, <code>FP4_MODE=0</code>, Pure-FP8 dense prefill and decode, native routed MXFP4, native BF16 <code>lm_head</code>, and exact native NSA KV caches). On four headless DGX Sparks, DSV41 V2 reaches <strong>19,079 tok/s</strong> cold Pure-FP8 prefill at 131K (<strong>18,384 tok/s</strong> at 262K; 4&ndash;54 ms warm prefix replay up to 4.95M tok/s), <strong>119.4 tok/s</strong> single-stream code decode, <strong>205.7 tok/s</strong> structured decode, <strong>169.5&ndash;252.7 tok/s</strong> cold full-file code edits (100 to 5,000 lines), <strong>15.16&ndash;15.43 s</strong> staggered C4 wall time, up to <strong>270.3 tok/s</strong> eight-stream aggregate throughput, <strong>24/24</strong> two-hop needles (16K&ndash;128K), <strong>0.000000 &Delta;</strong> prompt negative log-likelihood, <strong>59,835 / 59,836 (99.998%)</strong> KV reuse across 60K Thinking OFF&rarr;ON toggles (3,644 ms &rarr; 116.0 ms TTFT), and <strong>1.87 GB/s</strong> steady ARM NEON BPE tokenization.</p>
+
+    <h3>1.1 Strictly-offline evaluation methodology</h3>
+    <p>All benchmark runs execute strictly offline on four dedicated headless DGX Sparks connected over dual-rail 200 Gb/s ConnectX-7 RoCE v2 with stock CUDA 13.0 and <code>FastBoot</code> packed caches (28.05 s cold cluster startup, 4/4 rank pack hits). Cold prefill trials verify zero cached tokens reported; warm replays report full end-to-end HTTP/SSE latency through our native C++17 server. Table 1 records both the banked seven-lane SparkModelBench submission (<code>v2.0.0-w69-rc2</code> @ <code>3e93f33</code>) and the Wave 70 unified release build (<code>v2.0.0</code> @ <code>b8a84a2</code>).</p>
+
+    <div class="table-wrap">
+      <div class="table-caption" id="tbl-main"><strong>Table 1.</strong> Verified strictly-offline measurements on 4&times; headless NVIDIA DGX Sparks (<code>TP = 4</code>, Pure Native FP8, stock CUDA 13.0). Cold prefill reports zero-cache-hit throughput; ranges show observed medians and peaks across certified offline runs.</div>
+      <table class="booktabs" aria-labelledby="tbl-main">
+        <thead>
+          <tr><th scope="col">Workload / Metric</th><th scope="col" class="num">Banked 7-lane (<code>w69-rc2</code>)</th><th scope="col" class="num">Unified release (<code>v2.0.0</code>)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Cold Pure-FP8 prefill &middot; 8K</td><td class="num">13,282 tok/s</td><td class="num">13,173&ndash;13,533 tok/s</td></tr>
+          <tr><td>Cold Pure-FP8 prefill &middot; 32K</td><td class="num">17,810 tok/s</td><td class="num">17,850&ndash;18,151 tok/s</td></tr>
+          <tr><td>Cold Pure-FP8 prefill &middot; 65K</td><td class="num">18,692 tok/s</td><td class="num">18,775&ndash;18,947 tok/s</td></tr>
+          <tr class="highlight-row"><td>Cold Pure-FP8 prefill &middot; 131K</td><td class="num">18,879 tok/s</td><td class="num"><strong>18,917&ndash;19,079 tok/s</strong></td></tr>
+          <tr class="highlight-row"><td>Cold Pure-FP8 prefill &middot; 262K</td><td class="num">18,306 tok/s</td><td class="num"><strong>18,311&ndash;18,384 tok/s</strong></td></tr>
+          <tr><td>Warm prefix replay (8K &rarr; 262K)</td><td class="num">10&ndash;70 ms (3.95M tok/s)</td><td class="num"><strong>4&ndash;54 ms (4.95M tok/s)</strong></td></tr>
+          <tr class="highlight-row"><td>RigMark B=1 decode &middot; Code (T=0)</td><td class="num">118.28 tok/s (5/5)</td><td class="num"><strong>119.4 tok/s</strong> (5/5)</td></tr>
+          <tr><td>RigMark B=1 decode &middot; Prose (T=0)</td><td class="num">74.21 tok/s (5/5)</td><td class="num">72.8&ndash;79.8 tok/s (5/5)</td></tr>
+          <tr class="highlight-row"><td>RigMark B=1 decode &middot; Structured (T=0)</td><td class="num">173.48 tok/s (5/5)</td><td class="num"><strong>205.7 tok/s</strong> (9.55 tok/ev, 5/5)</td></tr>
+          <tr><td>Staggered C4 (4&times; 15.5K in, 400 out)</td><td class="num"><strong>15.16 s</strong> (gap 1.10&ndash;1.12 s)</td><td class="num">15.17&ndash;15.43 s (best 14.90 s)</td></tr>
+          <tr><td>Concurrent throughput (C1 / C2 / C4 / C8)</td><td class="num">95.9 / 114.4 / 169.3 / 251.6</td><td class="num">95.9 / 113.9 / 173.9 / <strong>270.3</strong></td></tr>
+          <tr><td>Two-hop needles (16K&ndash;128K)</td><td class="num"><strong>24 / 24</strong> (92.15 s)</td><td class="num"><strong>24 / 24</strong> (100%)</td></tr>
+          <tr><td>Exact prompt NLL (short / 32K) &darr;</td><td class="num">1.30047 / 0.55699 (0 NaN)</td><td class="num"><strong>1.300468 / 0.556989 (0.000000 &Delta;)</strong></td></tr>
+          <tr><td>RigMark Quality (executable tasks)</td><td class="num"><strong>11 / 12</strong> (4/4 code)</td><td class="num">10 / 12 (comma formatting boundary)</td></tr>
+          <tr><td>Cold cluster boot (<code>FastBoot</code>)</td><td class="num">~28.5 s (4/4 pack hits)</td><td class="num"><strong>28.05 s</strong> (4/4 pack hits)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-caption" id="tbl-edits"><strong>Table 2.</strong> Realistic 5-tier cold full-file code-edit benchmark (<code>v2.0.0</code>, <code>DSV41_COPY_WIDE_MAX=4096</code>, <code>--effort off --full-file --min-cap 32768</code>).</div>
+      <table class="booktabs" aria-labelledby="tbl-edits">
+        <thead>
+          <tr><th scope="col">Tier</th><th scope="col" class="num">File lines</th><th scope="col" class="num">Output tokens</th><th scope="col" class="num">Cold TTFT</th><th scope="col" class="num">Decode throughput</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Tiny (<code>parcel_quote.py</code>)</td><td class="num">100</td><td class="num">978 (<code>stop</code>)</td><td class="num">0.702 s</td><td class="num"><strong>169.5 tok/s</strong></td></tr>
+          <tr><td>Small (<code>dispatch.ts</code>)</td><td class="num">300</td><td class="num">4,797 (<code>stop</code>)</td><td class="num">0.593 s</td><td class="num"><strong>171.6 tok/s</strong></td></tr>
+          <tr><td>Medium (<code>telemetry.cpp</code>)</td><td class="num">700</td><td class="num">9,072 (<code>stop</code>)</td><td class="num">0.850 s</td><td class="num"><strong>174.9 tok/s</strong></td></tr>
+          <tr><td>Large (<code>fulfillment.py</code>)</td><td class="num">1,500</td><td class="num">15,500 (<code>stop</code>)</td><td class="num">1.125 s</td><td class="num"><strong>180.2 tok/s</strong></td></tr>
+          <tr class="highlight-row"><td>Huge (<code>operations.py</code>)</td><td class="num">5,000</td><td class="num">32,768 (<code>length</code>)</td><td class="num">3.007 s</td><td class="num"><strong>252.7 tok/s</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="sec-2">2. Pure-FP8 prefill and exact NSA long-context execution</h2>
+    <p>A central design constraint of DSV41 V2 is strict fidelity to the shipped checkpoint: dense projections (<code>q_a/q_b</code>, <code>kv_a/kv_b</code>, <code>o_proj</code>, shared FFN, and dense early layers) execute in native <strong>Pure-FP8</strong> (<code>PF_DENSE_FP4=0</code>, <code>PF_SHARED_FP4=0</code>, <code>PF_WOA_FP4=0</code>, <code>PF_WQB_NVF4_Q=0</code>), routed experts execute in their native shipped <strong>MXFP4</strong> format (<code>PF_MOE_FP4=1</code>), and Native Sparse Attention (NSA) preserves exact sliding-window, compressed-latent, and top-k indexer KV states (<code>PF_ATTN_KV_FP4=0</code>).</p>
+    <p>Sustaining &gt;18,800 tok/s across 4&times; GB10 without quantizing dense layers to FP4 requires eliminating communication stalls and kernel launch bubbles across every prefill macro-chunk:</p>
+    <ul>
+      <li><strong>Overlapped RoCE v2 collectives and GEMM pipelines:</strong> KV all-gather (<code>DSV41_V2_KVAG_OVERLAP=1</code>), FP8 reduce-scatter pipelining (<code>DSV41_V2_RS_FP8_PIPE=1</code>), scatter pipelining (<code>DSV41_V2_SCATTER_PIPE=1</code>), and <code>wqb</code> overlap (<code>DSV41_V2_WQB_OVERLAP=1</code>) hide 400G RoCE ring latency behind dense Tensor Core compute.</li>
+      <li><strong>Two-stream Tensor-Core MoE &amp; cuBLASLt threshold tuning:</strong> Launching <code>tc_gate_up</code> across two streams (<code>DSV41_W70_TC_GU_2STREAM=1</code>, <code>DSV41_W67_TC_2STREAM_MIN_M=32</code>) and tuning the cuBLASLt threshold to <code>DSV41_W69_LT_TUNED_MIN_M=513</code> keeps GB10 Tensor Cores saturated across both macro-chunks and tail chunks.</li>
+      <li><strong>Vectorized short-prefill attention &amp; sparse CTA pruning:</strong> Packing multi-slot short prefills into a single <code>blockIdx.z = slot</code> grid (<code>DSV41_W70_VEC_PACKED_ATTN=1</code>) collapses 960 per-slot kernel launches down to 120, while empty-bucket sparse CTA skipping (<code>DSV41_W48_SPARSE_EMPTY=1</code>) and parallel top-k selection (<code>DSV41_W65_PAR_TOPK=4</code> above 8,192 visible tokens) keep prefill nearly flat from 65K (18,947 tok/s) through 131K (19,079 tok/s) and 262K (18,384 tok/s).</li>
+      <li><strong>Full 1M context and output:</strong> All host/server clamps on output generation length are lifted to respect <code>engine.max_seq_len()</code> up to 1,048,576 tokens, with `64 MiB` HTTP request ingestion and `30 s` bounded <code>poll(POLLOUT)</code> SSE write resilience.</li>
+    </ul>
+
+    <h2 id="sec-3">3. 0-ULP reversible weight codecs and 4-bit g16 HeadScreen</h2>
+    <p>Because single-stream decode across 4&times; GB10 is bound by LPDDR5X read bandwidth (\(4 \times 236 \approx 944\;\text{GB/s}\) aggregate), reducing bytes read per active matrix without introducing approximation error directly raises lossless decode speed. DSV41 V2 introduces two mathematically lossless memory-compression layers that require <strong>zero `.pack` cache rebuild</strong>:</p>
+
+    <h3>3.1 Reversible <code>FP8H-P2144</code> and <code>BF16X-A5</code> weight codecs</h3>
+    <p>Every FP8 E4M3 weight byte and BF16 router/projection word exhibits strongly non-uniform exponent entropy. At load time, DSV41 V2 repacks eligible dense, shared-FFN (<code>shared_w2</code> <code>KT=64</code>), Engram (<code>engram.wkv</code>), compressed-KV (<code>comp_wkv</code>/<code>wgate</code>), drafter (<code>dspark.main_proj</code>), and router matrices into bit-exact reversible prefix/exponent-split streams (<code>FP8H-P2144</code> and <code>BF16X-A5</code>, guarded by <code>DSV41_W66_FP8H=1</code>, <code>DSV41_W70_FP8H_SW2=1</code>, <code>DSV41_W70_FP8H_EXTRA=1</code>, <code>DSV41_W66_ROUTER_BF16X=1</code>) with streaming cache-eviction hints (<code>DSV41_W69_FP8H_EVICT=1</code>). Decompression occurs inside registers immediately prior to Tensor Core or FMA issue, yielding <strong>0-ULP identical</strong> dot products and <strong>0.000000 &Delta;</strong> teacher-forced NLL (short <code>1.300468</code> / 32K <code>0.556989</code>).</p>
+
+    <h3>3.2 0-ULP 4-bit Empirical-Cubic <code>g16</code> HeadScreen</h3>
+    <p>Evaluating the full BF16 output head (\(V = 129,280\), \(d = 5,120\), sharded as \(V/4 = 32,320\) rows per rank = 315.6 MiB/rank) on every verified token costs nearly a millisecond if read uncompressed. We replace the legacy 170.9 MiB INT8 screening matrix with a <strong>95.3 MiB (&minus;75.6 MiB VRAM)</strong> 4-bit Empirical-Cubic group-16 (<code>g16</code>) FP16-MMA screen paired with 16-segment outward-rounded Cauchy&ndash;Schwarz upper bounds:</p>
+    $$\hat{y}_v + \sum_{s=0}^{15} \|x^{(s)}\|_2 \cdot \overline{\|\Delta w_v^{(s)}\|}_2 \;\ge\; w_v^\top x$$
+    <p>where \(\overline{\|\Delta w_v^{(s)}\|}_2\) is the upward-rounded residual L2 norm of the 320-channel segment \(s\) for row \(v\). After computing the fast 4-bit screen logits, ranks exchange a tiny cross-rank global lower bound (<code>v2_allmax_top1</code>, <code>DSV41_W60_HEAD_PCA_GLB=1</code>, extended to batched verification in <code>DSV41_W69_BATCH_HEAD_GLB=1</code>) and invoke a warp-granular BF16 refiner <em>only</em> on rows whose certified upper bound can exceed the incumbent threshold. Live decode head latency drops from <strong>0.87 ms &rarr; 0.51 ms (&minus;360 to &minus;382 &micro;s/step)</strong> with <strong>0 token and 0 ULP diffs</strong> verified across 18,304 single-rank and 4,576 full-vocabulary checks and 15/15 bit-exact RigMark outputs.</p>
+
+    <h2 id="sec-4">4. Unified speculative verification (M = 1..64) and continuous batching</h2>
+    <p>DeepSeek-V4.1-Flash ships with an integrated Multi-Token Prediction (MTP) drafter. Maximizing accepted tokens per verification step across both solo (`B=1`) and concurrent (`B=2..8`, `M=1..64`) workloads requires eliminating verification step cliffs and CUDA graph thrashing:</p>
+    <ul>
+      <li><strong>Unified Blackwell decode MoE &amp; multi-CTA router+plan:</strong> For medium verification widths (\(M = 5..16\)), a dynamic work-queue kernel (<code>gate_up_w58_dynq</code>) paired with exact-\(M\) <code>down_w58_single</code> (<code>DSV41_W58_MOE_M511=1</code>) removes the historic `M=4 -> 5` and `M=8 -> 9` cliffs, while multi-CTA <code>par192</code> router+plan (<code>DSV41_W70_PAR192=1</code>) scales cleanly from `M=1..64` alongside compact Engram batching (`DSV41_W69_ENG_COMPACT_MAX_M=64`).</li>
+      <li><strong>Dynamic <code>PCTree</code>, 3-tier <code>B=5/7/15</code> drafting, and <code>Dual-SAM</code> early-exit:</strong> Speculative verification dynamically prices draft depth and fork branches (`DSV41_PCTREE_ENABLE=1`, `DSV41_W70_PCTREE_ADAPT=1`, `DSV41_W70_PCTREE_FUSE1=2`) using a 5.5 KiB trained confidence MLP (`assets/cfmlp_1214_w1g.bin`) and a Suffix Automaton copy proposer (`Dual-SAM` early-exit cut from 14.1 ms to 28.7 &micro;s, enabling 169.5&ndash;252.7 tok/s full-file code edits).</li>
+      <li><strong>Graph-thrash elimination &amp; selective seed:</strong> Replacing fixed CUDA graph pointer baking with dynamic <code>DraftArgs</code> <code>slot_rings</code> (`DSV41_W70_DRAFT_DYN_RINGS=1`) eliminates 16-entry graph LRU thrashing under concurrent loads, while post-accept selective <code>seed_scratch</code> (`DSV41_W70_SELECTIVE_SEED=1`), `W57` RDMA spin-sync + cancel (`DSV41_W57_SPIN_SYNC=1`, `DSV41_W57_RDMA_CANCEL=1`), and smart prefill coalescing (`DSV41_W70_SMART_COALESCE=1`) hold staggered C4 at 15.16&ndash;15.43 s and spike-free C8 TTFT at 0.453&ndash;0.504 s.</li>
+      <li><strong>Optional hot-swappable lossless drafter overlay:</strong> DSV41 V2 runs 100% standalone on stock MTP weights, or optionally loads <code>fp8_u9_spark_think.safetensors</code> (7.39 GiB, 2,401/2,401 keys validated, SHA-256 <code>3cb9eacc...6214b37</code>) via <code>--mtp-overlay</code> / <code>DSV41_MTP_OVERLAY_HOT</code> with zero `.pack` cache invalidation and identical lossless target verification.</li>
+    </ul>
+
+    <h2 id="sec-5">5. SieveTok ARM NEON BPE, 99.998% Thinking-toggle KV reuse, and switched TOPO_MESH_4</h2>
+    <p>Real-world agent sessions expose three serving bottlenecks invisible to short single-turn benchmarks: host BPE tokenization on 64K&ndash;256K JSON payloads, full KV cache invalidation when a client toggles Thinking OFF &rarr; ON mid-conversation, and switched-cluster RoCE v2 topologies that differ from switchless `/24` direct rings.</p>
+
+    <h3>5.1 SieveTok ARM NEON BPE tokenizer</h3>
+    <p>In <code>include/neon_bpe_dsv41.hpp</code>, we combine a boot-time BPE-verified 2-byte LUT (<code>pair2_sieve_</code>) and inline 8-byte / 16-byte single-token sieves (<code>SieveSlot8</code> / <code>SieveSlot16</code>), a bit-parallel ARM NEON <code>vqtbl1q_u8</code> 64-byte ASCII pre-tokenizer (with exact Unicode 15.0 scalar fallback for CJK, emoji ZWJ, and non-ASCII bytes), and a stateless per-call L2-resident miss deduplication cache (<code>LocalMissCache</code>). Differential verification against HuggingFace <code>AutoTokenizer</code> across 61 diverse prompts (code, JSON, CJK, emoji, special markers) yields <strong>0 mismatches across 453,975 tokens</strong> while reducing boot load time from 138.1 ms &rarr; 133.2 ms and accelerating tokenization by <strong>1.63&times;&ndash;2.63&times;</strong>: <strong>290.4 MB/s</strong> on 128K code, <strong>805.4&ndash;1,720.3 MB/s</strong> cold on 128K&ndash;256K JSON, and <strong>1,874.8 MB/s (1.87 GB/s)</strong> steady.</p>
+
+    <h3>5.2 99.998% Thinking OFF &rarr; ON 60K KV cache continuity &amp; multi-slot prefix pool</h3>
+    <p>In standard DeepSeek chat templates, toggling Thinking from OFF to ON changes the final assistant boundary token from <code>&lt;/think&gt;</code> to <code>&lt;think&gt;</code> (and can alter earlier system instructions), causing prefix-cache lookup to miss to 0 tokens across an entire 60K conversation. Enabling <code>DSV41_STABLE_THINKING_PREFIX=1</code> (or per-request <code>"stable_thinking_prefix": true</code>, default ON in <code>configs/interactive_agent_flags.json</code>) stabilizes the prompt prefix, inserts a pre-boundary checkpoint at <code>P % 256 == 0</code> (e.g., token <code>P - 1</code>), and adds an exact <code>&lt;think&gt;/&lt;/think&gt;</code> fallback in <code>include/v2_prefix_pool.h</code> (verified 52/52 exact against Jinja2). On live 4&times; Spark `/v1/chat/completions`, toggling Thinking OFF &rarr; ON at 60K context preserves <strong>59,835 / 59,836 tokens (99.998%)</strong>, slashing TTFT from <strong>3,643.9 ms &rarr; 116.0 ms (31.4&times; faster)</strong>.</p>
+    <p>Additionally, interactive agent frontends frequently issue short background title-generation calls alongside an active 8K&ndash;128K coding conversation. Setting <code>DSV41_PREFIX_SLOTS=2</code> with a memory ceiling of <code>DSV41_PREFIX_POOL_MIB=2560</code> lazily holds two persistent prefix slots up to 256K+ context (~817 MiB/slot, preventing title prompts from evicting the main conversation) while automatically clamping to 1 slot at 1M context (~3.2 GiB/slot) so unified memory never OOMs.</p>
+
+    <h3>5.3 Switched-fabric <code>TOPO_MESH_4</code> &amp; zero-Python C++17 serving</h3>
+    <p>Many 4-Spark clusters connect through 1-, 2-, or 4-port 200G/400G RoCE v2 switches on custom subnets rather than switchless `/24` point-to-point cables. <code>src/rdma_tp3_dsv41.cu</code> and <code>include/v2_lean_rdma.cuh</code> now parse comma-separated custom CIDRs via <code>DSV41_ROCE_CIDR</code> and synthesize a balanced dual-rail logical 4-node ring (<code>TOPO_MESH_4</code>) whenever all four nodes share switched reachability (while continuing to reject genuinely orphaned/broken cables). In <code>src/http_server.cpp</code>, single-pass JSON DOM parsing eliminates redundant AST allocation on 64K&ndash;262K payloads while serving OpenAI <code>/v1/chat/completions</code>, <code>/v1/completions</code>, native Anthropic <code>/v1/messages</code> + <code>/v1/messages/count_tokens</code>, native DSML tool calls, exact cross-TP first-token <code>top_logprobs</code> (0..20), and Prometheus <code>/metrics</code> with zero Python runtime.</p>
+
+    <h2 id="sec-6">6. Negative results, static qualification, and reproducibility</h2>
+    <p>Following ALDRISE research practice, Table 3 documents every kernel, scheduler, and system optimization we implemented, unit-verified, and subsequently disabled or reverted after live 4&times; Spark measurement proved it neutral or regressive.</p>
+
+    <div class="table-wrap">
+      <div class="table-caption" id="tbl-neg"><strong>Table 3.</strong> Rejected or disabled-by-default experiments from ALDRISE Engine DSV41 V2 development on 4&times; DGX Spark (<code>GB10 sm_121a</code>).</div>
+      <table class="booktabs" aria-labelledby="tbl-neg">
+        <thead>
+          <tr><th scope="col">Experiment</th><th scope="col">Unit / isolated result</th><th scope="col">Live 4&times; Spark outcome (why disabled)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>W65_FUSED_AR_MHC=1</code> (SplitC=4/5)</td><td>120/120 0-ULP exact, <code>STACK:0 LOCAL:0</code>, ring test 0 diffs</td><td>Slightly slower C4 and RC4 wall times vs unfused pipelined ring; kept feature-flagged OFF</td></tr>
+          <tr><td><code>W70_DROP_B8_HUMP=1</code></td><td>Avoided M=36 bucket on earlier binary</td><td>Regressed RC8 throughput (263 &rarr; 243 tok/s) once <code>v2_w70_r1</code> cut B=8 M=36 by &minus;9.66 ms; disabled</td></tr>
+          <tr><td><code>W70_B1_CAL_GUARD=0</code> + <code>B1_CAL=1</code> at T=0</td><td>Online row-cost recalibration</td><td>Regressed Structured decode (205.7 &rarr; 165.2 tok/s) with no quality gain; guard kept ON</td></tr>
+          <tr><td><code>W70_C4_PACKED_CHUNK=1</code> &amp; <code>W56_MHC2_Q=1</code></td><td>Passed functional &amp; parity checks</td><td>Regressed C4 / RC4 / RC8 end-to-end throughput; kept OFF (<code>=0</code>)</td></tr>
+          <tr><td><code>SPARSE_SPLIT=12/24</code></td><td>Higher CTA parallelism on synthetic NSA</td><td>Added reduction overhead on live 4&times; Spark C4/decode; kept <code>=0</code></td></tr>
+          <tr><td>Unclean Linux dirty page cache before 262K</td><td>Passed unit &amp; short prefill checks</td><td>Triggered post-262K UMA compaction stalls after copying 7.9 GiB overlay; clean cache restored jitter-free 14.26 s 262K (<code>allocstall=0</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>6.1 Static qualification &amp; hygiene receipt</h3>
+    <p>Release commit <code>b8a84a2</code> (tag <code>v2.0.0</code>) compiles cleanly on stock CUDA 13.0 with <strong>0 compiler warnings</strong>, <strong>0 <code>LOCAL</code> register spills across all 3,902 compiled CUDA device functions</strong> (verified via <code>cuobjdump --dump-resource-usage</code>), immutable <code>FastBoot</code> cache compatibility (<code>include/v2_packed_cache_flags.h</code> SHA-256 <code>489d8eb6...6e31</code>), passing local unit suites (<code>test_v2_chat_template</code> 8/8, <code>test_r46_fixes</code> 201/201, <code>test_w70_sievetok_serving</code> 280/280 with tokenizer / 233/233 standalone, <code>w2b_ring_test</code> loopback), and 0 personal paths, private IPs, or credentials across all 158 repository files and compiled ELF binaries.</p>
+
+    <h3 id="reproduce">6.2 Build, verify, and cite</h3>
+    <pre><code>git clone --branch v2.0.0 https://github.com/Aldrise/aldrise-dsv41-spark.git
+cd aldrise-dsv41-spark
+make -j$(nproc) all bin/w2b_ring_test bin/test_v2_chat_template bin/test_w61_serving_hooks bin/test_w70_sievetok_serving
+DSV41_V2_RING_LOOPBACK=1 ./bin/w2b_ring_test
+./bin/test_v2_chat_template
+./bin/test_w70_sievetok_serving /path/to/DeepSeek-V4.1-Flash-1214/tokenizer.json</code></pre>
+    <pre><code>@misc{aldrise2026dsv41v2,
+  title  = {ALDRISE Engine DSV41 V2: 19,079 tok/s Lossless Pure-FP8 Prefill, 0-ULP Codecs, SieveTok ARM NEON Tokenization, and 99.998\% Thinking-Toggle KV Continuity for 552B DeepSeek-V4.1-Flash across 4x DGX Spark},
+  author = {{ALDRISE}},
+  year   = {2026},
+  month  = dec,
+  note   = {Systems and architecture technical report, ALDRISE Engine DSV41 V2 (v2.0.0)},
+  url    = {https://aldrise.com/research/dsv41-v2/}
+}</code></pre>
+
+    <p><a href="/releases/dsv41-v2/">DSV41 V2 release notes &amp; video</a> &middot; <a href="/releases/v8-0/">Qwen4 V8.0 architecture paper</a> &middot; <a href="/research/">All research</a></p>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">ALDRISE</div>
+        <div>Aldridge Research in Intelligent Systems Engineering</div>
+        <div><a href="mailto:contact@aldrise.com">contact@aldrise.com</a></div>
+      </div>
+      <div>
+        <div class="footer-links-row">
+          <a href="/research/">Research</a>
+          <a href="/releases/">Releases</a>
+          <a href="/open-source/">Open source</a>
+          <a href="/about/">About</a>
+          <a href="/contact/">Contact</a>
+        </div>
+        <div class="footer-links-row">
+          <a href="https://github.com/Aldrise" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://huggingface.co/ALDRISE" target="_blank" rel="noopener">Hugging Face</a>
+          <a href="https://x.com/AldriseAI" target="_blank" rel="noopener">X</a>
+        </div>
+        <div>&copy; 2026 ALDRISE. Code and weights released under Apache-2.0.</div>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

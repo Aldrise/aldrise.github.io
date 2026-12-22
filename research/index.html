@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Research — ALDRISE</title>
-  <meta name="description" content="Research on bare-metal C++17 serving, 0-ULP vocabulary bounds, phase-routed MoE verification, and multi-Spark RoCE v2 inference on DGX Spark.">
+  <meta name="description" content="Research on lossless Pure-FP8 552B MoE inference, 0-ULP weight &amp; vocabulary codecs, ARM NEON tokenization, phase-routed MoE verification, and multi-Spark RoCE v2 scaling on DGX Spark.">
   <link rel="canonical" href="https://aldrise.com/research/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -15,12 +15,12 @@
   <meta property="og:title" content="Research — ALDRISE">
   <meta property="og:description" content="Research on bare-metal C++17 serving, 0-ULP vocabulary bounds, phase-routed MoE verification, and multi-Spark RoCE v2 inference on DGX Spark.">
   <meta property="og:url" content="https://aldrise.com/research/">
-  <meta property="og:image" content="https://aldrise.com/assets/og-v82.png">
+  <meta property="og:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="Research — ALDRISE">
-  <meta name="twitter:description" content="Research on bare-metal C++17 serving, 0-ULP vocabulary bounds, phase-routed MoE verification, and multi-Spark RoCE v2 inference on DGX Spark.">
-  <meta name="twitter:image" content="https://aldrise.com/assets/og-v82.png">
+  <meta name="twitter:description" content="Research on lossless Pure-FP8 552B MoE inference, 0-ULP weight &amp; vocabulary codecs, ARM NEON tokenization, and multi-Spark RoCE v2 inference on DGX Spark.">
+  <meta name="twitter:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,7 +50,7 @@
     <div class="grid-2-wide-left">
       <div>
         <p>Our work sits where model architecture meets memory bandwidth. We take one model and one machine at a time and ask how close we can get to the hardware&rsquo;s limit without losing a point of measured quality.</p>
-        <p>We built <a href="/releases/v8-2/"><strong>ALDRISE Engine V8.2</strong></a> for Qwen4-35B-A3B on NVIDIA DGX Spark. The model mixes recurrent and attention layers, four-stream hyper-connections, a 19 GiB embedding table, and 256 fine-grained experts. The machine has plenty of memory and very little bandwidth. Generic serving stacks struggle with that combination, which makes it a useful place to do research.</p>
+        <p>We built <a href="/research/dsv41-v2/"><strong>ALDRISE Engine DSV41 V2</strong></a> for 100% lossless 552B <code>DeepSeek-V4.1-Flash-1214</code> across 4&times; DGX Sparks over dual-rail 400G RoCE v2, alongside <a href="/releases/v8-2/"><strong>ALDRISE Engine V8.2</strong></a> for <code>Qwen4-35B-A3B</code> across 1&ndash;4 Sparks. Both architectures combine sparse experts, long-context attention, and tight memory-bandwidth envelopes where generic serving stacks leave most of the silicon idle.</p>
       </div>
       <div>
         <div class="table-caption"><strong>Table 1.</strong> Current platform.</div>
@@ -67,7 +67,12 @@
       </div>
     </div>
 
-    <h2>Current release &mdash; <a href="/releases/v8-2/">ALDRISE Engine V8.2</a></h2>
+    <h2>Architecture paper &mdash; <a href="/research/dsv41-v2/">ALDRISE Engine DSV41 V2 (DeepSeek-V4.1-Flash-1214)</a></h2>
+    <p>How do four desktop GB10 nodes serve 100% unmodified stock 552B/18B-active <code>DeepSeek-V4.1-Flash-1214</code> with zero target quantization shortcuts and zero register spills? We document 19,079 tok/s cold Pure-FP8 prefill at 131K, reversible 0-ULP <code>FP8H-P2144</code> / <code>BF16X-A5</code> weight codecs, 95.3 MiB 4-bit <code>g16</code> HeadScreen bounds (&minus;380 &micro;s/step, 0-ULP exact), 1.87 GB/s SieveTok ARM NEON BPE tokenization, 99.998% Thinking OFF&rarr;ON 60K KV cache reuse (3,644 ms &rarr; 116 ms TTFT), switched <code>TOPO_MESH_4</code> RoCE v2 synthesis, and our published negative results.</p>
+    <p><a href="/research/dsv41-v2/"><strong>Read the DSV41 V2 architecture paper &rarr;</strong></a> &middot; Systems and architecture technical report, December 21, 2026.</p>
+    <p><a href="/releases/dsv41-v2/">Release notes &amp; video</a> &middot; <a href="https://github.com/Aldrise/aldrise-dsv41-spark/tree/v2.0.0">GitHub <code>v2.0.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Optional HF overlay</a></p>
+
+    <h2>Current Qwen4 release &mdash; <a href="/releases/v8-2/">ALDRISE Engine V8.2</a></h2>
     <p>V8.2 removes Docker and Python from the text critical path, introduces a 357.1M tok/s ARMv9 NEON lock-free BPE tokenizer for flat ~57 ms warm multi-turn agent TTFT out to 434K tokens, tightens exact <code>0-ULP</code> <code>lm_head</code> pruning to 16 L2-resident SoA segments, and scales a single binary across 1 to 4 Sparks with zero pre-sharded weight files.</p>
     <p><a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.2.0">GitHub <code>v8.2.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">Weights on Hugging Face</a> &middot; <a href="/releases/v8-1/">V8.1 phase-routing notes</a></p>
 
@@ -92,7 +97,7 @@
     <p>We publish the optimizations that failed. Each one below passed perplexity or long-context retrieval checks and would have shipped silently without execution-graded evaluation.</p>
 
     <div class="table-wrap">
-      <div class="table-caption"><strong>Table 2.</strong> Rejected during ALDRISE Engine V5.8.5 development.</div>
+      <div class="table-caption"><strong>Table 2.</strong> Selected negative results rejected during ALDRISE Engine DSV41 V2 (4&times; Spark) and V5.8.5 (1&times; Spark) development.</div>
       <table class="booktabs">
         <thead>
           <tr>
@@ -102,6 +107,21 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>W65_FUSED_AR_MHC=1</code> (DSV41 SplitC=4/5)</td>
+            <td>120/120 0-ULP exact, <code>STACK:0 LOCAL:0</code></td>
+            <td>Slower live 4&times; Spark C4/RC4 vs pipelined ring; kept feature-flagged OFF</td>
+          </tr>
+          <tr>
+            <td><code>W70_DROP_B8_HUMP=1</code> (DSV41)</td>
+            <td>Avoided M=36 bucket on earlier binary</td>
+            <td>Regressed RC8 throughput (263 &rarr; 243 tok/s) after <code>v2_w70_r1</code> cut M=36 by &minus;9.66 ms</td>
+          </tr>
+          <tr>
+            <td><code>B1_CAL=1</code> online recalibration at T=0 (DSV41)</td>
+            <td>Dynamic row-cost adaptation</td>
+            <td>Regressed Structured decode (205.7 &rarr; 165.2 tok/s) with zero quality gain</td>
+          </tr>
           <tr>
             <td>3.0-bit hyper-connections</td>
             <td>137K needle and canary checks, 8/8</td>
