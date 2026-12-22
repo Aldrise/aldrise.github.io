@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ALDRISE Engine V8.2 — Bare-metal C++17 serving, 357M tok/s ARMv9 NEON tokenization, and TP=1..4 RDMA on DGX Spark</title>
-  <meta name="description" content="ALDRISE Engine V8.2 runs Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks with 414.9 tok/s single-stream code decode (437.4 tok/s 8-stream) and 15,828 tok/s 64K cold prefill on one Spark, a native C++17 server with a 357.1M tok/s ARMv9 NEON tokenizer, and 0 GB of new weights.">
+  <title>ALDRISE Engine DSV41 V2 — 100% Lossless Pure-FP8 DeepSeek-V4.1-Flash on 4&times; DGX Spark</title>
+  <meta name="description" content="Pure C++17 / CUDA 13 engine for unmodified stock DeepSeek-V4.1-Flash-1214 across 4x NVIDIA DGX Sparks: 19,079 tok/s 131K Pure-FP8 cold prefill, 252.7 tok/s code edits, 99.998% Thinking OFF->ON 60K KV reuse, and 1.87 GB/s SieveTok ARM NEON BPE.">
   <link rel="canonical" href="https://aldrise.com/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -12,15 +12,15 @@
 
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ALDRISE">
-  <meta property="og:title" content="ALDRISE Engine V8.2 — Bare-metal C++17 serving, 357M tok/s ARMv9 NEON tokenization, and TP=1..4 RDMA on DGX Spark">
-  <meta property="og:description" content="ALDRISE Engine V8.2 runs Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks with 414.9 tok/s single-stream code decode (437.4 tok/s 8-stream) and 15,828 tok/s 64K cold prefill on one Spark, a native C++17 server with a 357.1M tok/s ARMv9 NEON tokenizer, and 0 GB of new weights.">
+  <meta property="og:title" content="ALDRISE Engine DSV41 V2 — 100% Lossless Pure-FP8 DeepSeek-V4.1-Flash on 4&times; DGX Spark">
+  <meta property="og:description" content="Pure C++17 / CUDA 13 engine for unmodified stock DeepSeek-V4.1-Flash-1214 across 4x NVIDIA DGX Sparks: 19,079 tok/s 131K Pure-FP8 cold prefill, 252.7 tok/s code edits, 99.998% Thinking OFF->ON 60K KV reuse, and 1.87 GB/s SieveTok ARM NEON BPE.">
   <meta property="og:url" content="https://aldrise.com/">
-  <meta property="og:image" content="https://aldrise.com/assets/og-v82.png">
+  <meta property="og:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
-  <meta name="twitter:title" content="ALDRISE Engine V8.2 — Bare-metal C++17 serving, 357M tok/s ARMv9 NEON tokenization, and TP=1..4 RDMA on DGX Spark">
-  <meta name="twitter:description" content="ALDRISE Engine V8.2 runs Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks with 414.9 tok/s single-stream code decode (437.4 tok/s 8-stream) and 15,828 tok/s 64K cold prefill on one Spark, a native C++17 server with a 357.1M tok/s ARMv9 NEON tokenizer, and 0 GB of new weights.">
-  <meta name="twitter:image" content="https://aldrise.com/assets/og-v82.png">
+  <meta name="twitter:title" content="ALDRISE Engine DSV41 V2 — 100% Lossless Pure-FP8 DeepSeek-V4.1-Flash on 4&times; DGX Spark">
+  <meta name="twitter:description" content="Pure C++17 / CUDA 13 engine for unmodified stock DeepSeek-V4.1-Flash-1214 across 4x NVIDIA DGX Sparks: 19,079 tok/s 131K Pure-FP8 cold prefill, 252.7 tok/s code edits, and 99.998% Thinking OFF->ON 60K KV reuse.">
+  <meta name="twitter:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,35 +44,35 @@
   </header>
 
   <main class="page-wrap">
-    <div class="eyebrow-date">Qwen4-35B-A3B &middot; 1 to 4 NVIDIA DGX Sparks &middot; 1M context &middot; 0 Docker / 0 Python</div>
-    <h1 class="page-title">ALDRISE Engine V8.2</h1>
-    <p class="release-lead">Generate code at <strong>414.9 tok/s</strong> (<strong>437.4 tok/s</strong> across eight streams) and prefill 64K prompts at <strong>15,828 tok/s</strong> on a single NVIDIA DGX Spark—with a native C++17 HTTP/SSE stack, a <strong>357.1M tok/s</strong> ARMv9 NEON chat tokenizer, and slice-on-load scaling from 1 to 4 Sparks (<strong>551.9 tok/s</strong> at TP=4). V8.0 and V8.1 users need <strong>0 GB</strong> of new weights.</p>
+    <div class="eyebrow-date">DeepSeek-V4.1-Flash-1214 (552B / 18B) &middot; 4&times; NVIDIA DGX Spark &middot; 100% Lossless Pure-FP8 &middot; 0 Python</div>
+    <h1 class="page-title">ALDRISE Engine DSV41 V2</h1>
+    <p class="release-lead">Run <strong>100% unmodified stock <code>DeepSeek-V4.1-Flash-1214</code></strong> across 4&times; NVIDIA DGX Sparks in pure C++17 and stock CUDA 13.0&mdash;delivering <strong>19,079 tok/s</strong> cold Pure-FP8 prefill at 131K (<strong>18,384 tok/s</strong> at 262K), <strong>119.4 tok/s</strong> B=1 code, <strong>205.7 tok/s</strong> structured, <strong>169.5&ndash;252.7 tok/s</strong> cold full-file code edits, and <strong>99.998%</strong> KV cache reuse across Thinking OFF&rarr;ON toggles at 60K (<strong>116 ms</strong> TTFT) with <strong>0.000000 &Delta; NLL</strong>.</p>
     <div class="article-meta-bar">
-      <a href="/releases/v8-2/"><strong>Read the V8.2 technical release notes &rarr;</strong></a>
-      <a href="/open-source/">Install V8.2</a>
-      <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.2.0">GitHub <code>v8.2.0</code></a>
-      <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">Hugging Face</a>
+      <a href="/releases/dsv41-v2/"><strong>Read the DSV41 V2 technical release notes &rarr;</strong></a>
+      <a href="https://github.com/Aldrise/aldrise-dsv41-spark/tree/v2.0.0">GitHub <code>v2.0.0</code></a>
+      <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Hugging Face overlay</a>
+      <a href="/releases/v8-2/">Qwen4 Engine V8.2 &rarr;</a>
     </div>
-    <figure class="release-film" aria-label="ALDRISE Engine V8.2 overview">
-      <video autoplay loop muted playsinline controls preload="metadata" poster="/assets/og-v82.png"><source src="/assets/aldrise-v82-release.mp4" type="video/mp4"></video>
-      <figcaption>ALDRISE Engine V8.2 &middot; 1080p60 release film (unmute for audio) &middot; <a href="/assets/aldrise-v82-release.mp4">Watch full 1080p60 MP4</a></figcaption>
+    <figure class="release-film" aria-label="ALDRISE Engine DSV41 V2 overview">
+      <video autoplay loop muted playsinline controls preload="metadata" poster="/assets/og-dsv41-v2.png"><source src="/assets/aldrise-dsv41-v2-release.mp4" type="video/mp4"></video>
+      <figcaption>ALDRISE Engine DSV41 V2 &middot; 1080p60 release film (unmute for audio) &middot; <a href="/assets/aldrise-dsv41-v2-release.mp4">Watch full 1080p60 MP4</a></figcaption>
     </figure>
 
     <div class="grid-2">
       <section>
-        <h2>Zero-Python bare-metal serving &amp; 57 ms 434K agent turns</h2>
-        <p>V8.2 replaces the containerized Python serving path with a standalone C++17 HTTP/SSE frontend (<code>build/q4_http</code>). A 64-byte single-cacheline lock-free word cache, parallel 9-core Grace ARMv9 BPE encoding, and NEON SIMD scanners encode 1M chat tokens bit-for-bit in <strong>2.80 ms</strong> (<strong>357.1M tok/s</strong>, 67&times; faster), holding warm turn-to-turn TTFT flat at <strong>~57 ms</strong> across 50-turn 434K-token coding sessions.</p>
-        <p><a href="/releases/v8-2/#tokenizer">How the ARMv9 NEON tokenizer works &rarr;</a></p>
+        <h2>99.998% Thinking toggle KV reuse &amp; 1.87 GB/s SieveTok NEON</h2>
+        <p>DSV41 V2 ships a standalone zero-Python C++17 OpenAI + Anthropic <code>/v1/messages</code> server with native DSML tool calls, switched <code>TOPO_MESH_4</code> RoCE v2 support, and SieveTok ARM NEON BPE tokenization (up to <strong>1.87 GB/s</strong>, 0 mismatches across 453,975 tokens). Pre-boundary checkpoints preserve <strong>59,835 / 59,836</strong> tokens when toggling Thinking OFF&rarr;ON at 60K (<strong>3,644 ms &rarr; 116 ms</strong> TTFT).</p>
+        <p><a href="/releases/dsv41-v2/#agents">SieveTok, KV reuse &amp; switched RoCE v2 &rarr;</a></p>
       </section>
       <section>
-        <h2>0-ULP kernels &amp; unified TP=1..4 RoCE v2 scaling</h2>
-        <p>16-segment outward-rounded SoA Cauchy&ndash;Schwarz <code>lm_head</code> bounds fit in <strong>15.89 MiB</strong> inside GB10&rsquo;s 24 MiB L2 cache with bit-identical teacher-forced NLL, while a single-kernel QSA <code>Top-512</code> selector removes 40 radix launches per decode step on long contexts (<strong>242&ndash;254 tok/s</strong> at 12K&ndash;47K context on one Spark). The same binary slices standard TP=1 weights on load across 1, 2, 3, or 4 Sparks over 200 Gb/s RoCE v2.</p>
-        <p><a href="/releases/v8-2/#scaling">Single-Spark and multi-Spark measurements &rarr;</a></p>
+        <h2>100% lossless Pure-FP8 Blackwell kernels &amp; 28 s FastBoot</h2>
+        <p>Zero target-weight quantization shortcuts: Pure-FP8 dense prefill &amp; decode, native routed MXFP4 with 0-ULP <code>FP8H</code> / <code>BF16X</code> codecs, native BF16 <code>lm_head</code> (4-bit <code>g16</code> HeadScreen, <code>&minus;380 &micro;s/step</code>), exact NSA KV cache (<strong>24/24</strong> 2-hop needles, <strong>1M</strong> context &amp; output), 0 warnings, and 0 <code>LOCAL</code> spills across 3,902 CUDA kernels.</p>
+        <p><a href="/releases/dsv41-v2/#benchmarks">Verified strictly-offline benchmarks &rarr;</a></p>
       </section>
     </div>
 
-    <h2>Earlier releases</h2>
-    <p><a href="/releases/v8-1/">V8.1</a> &middot; <a href="/releases/v8-0/">V8.0</a> &middot; <a href="/releases/v5-9-2/">V5.9.2</a> &middot; <a href="/releases/v5-8-5/">V5.8.5</a> &middot; <a href="/releases/">Release archive &rarr;</a></p>
+    <h2>Other releases</h2>
+    <p><a href="/releases/v8-2/"><strong>Qwen4 Engine V8.2</strong></a> &middot; <a href="/releases/v8-1/">V8.1</a> &middot; <a href="/releases/v8-0/">V8.0</a> &middot; <a href="/releases/v5-9-2/">V5.9.2</a> &middot; <a href="/releases/v5-8-5/">V5.8.5</a> &middot; <a href="/releases/">Release archive &rarr;</a></p>
 
   </main>
 

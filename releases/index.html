@@ -48,7 +48,13 @@
     <p class="page-deck">ALDRISE Engine releases, model-specific weight distributions, and technical reports.</p>
 
     <hr class="section-rule">
-    <div class="eyebrow-date">December 16, 2026 &middot; Current release &middot; Technical notes</div>
+    <div class="eyebrow-date">December 21, 2026 &middot; Current release &middot; Technical notes</div>
+    <h2 style="margin-top:4px;"><a href="/releases/dsv41-v2/">ALDRISE Engine DSV41 V2 &mdash; 100% Lossless Pure-FP8 DeepSeek-V4.1-Flash on 4&times; DGX Spark</a></h2>
+    <p>DSV41 V2 (<code>v2.0.0</code>) runs 100% unmodified stock <code>DeepSeek-V4.1-Flash-1214</code> (552B / 18B active) across 4&times; NVIDIA DGX Sparks in pure C++17 and stock CUDA 13.0&mdash;reaching 19,079 tok/s 131K Pure-FP8 cold prefill (18,384 tok/s at 262K), 119.4 tok/s B=1 code, 205.7 tok/s structured, 169.5&ndash;252.7 tok/s cold full-file code edits, 99.998% Thinking OFF&rarr;ON 60K KV cache reuse (116 ms TTFT), 1.87 GB/s SieveTok ARM NEON BPE, and switched <code>TOPO_MESH_4</code> RoCE v2 support with 0.000000 &Delta; NLL.</p>
+    <p><a href="/releases/dsv41-v2/"><strong>Read the DSV41 V2 release notes &rarr;</strong></a> &middot; <a href="/open-source/">Installation</a> &middot; <a href="https://github.com/Aldrise/aldrise-dsv41-spark/tree/v2.0.0">GitHub <code>v2.0.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Optional overlay on Hugging Face</a></p>
+
+    <hr class="section-rule">
+    <div class="eyebrow-date">December 16, 2026 &middot; Technical notes</div>
     <h2 style="margin-top:4px;"><a href="/releases/v8-2/">ALDRISE Engine V8.2 — Bare-metal C++17 serving, 357M tok/s ARMv9 NEON tokenization, and TP=1..4 RDMA on DGX Spark</a></h2>
     <p>V8.2 removes Docker and Python from the text serving path, reaches 414.9 tok/s single-stream code decode (437.4 tok/s across eight streams) and 15,828 tok/s 64K cold prefill on one DGX Spark, encodes 1M chat tokens in 2.80 ms (357.1M tok/s) for flat ~57 ms warm multi-turn TTFT out to 434K context, adds first-token chat <code>logprobs</code>, and scales a single binary across 1 to 4 Sparks over 200 Gb/s RoCE v2 (551.9 tok/s at TP=4) with 0 GB of new weights.</p>
     <p><a href="/releases/v8-2/"><strong>Read the V8.2 release notes &rarr;</strong></a> &middot; <a href="/open-source/">Installation</a> &middot; <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.2.0">GitHub <code>v8.2.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">Weights on Hugging Face</a></p>

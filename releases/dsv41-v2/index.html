@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ALDRISE Engine DSV41 V2 — 100% Lossless Pure-FP8 DeepSeek-V4.1-Flash on 4&times; DGX Spark</title>
+  <meta name="description" content="Pure C++17 / CUDA 13 engine for unmodified stock DeepSeek-V4.1-Flash-1214 across 4x NVIDIA DGX Sparks: 19,079 tok/s 131K cold prefill, 252.7 tok/s code edits, 99.998% Thinking OFF->ON 60K KV reuse, 1.87 GB/s SieveTok ARM NEON BPE, and switched TOPO_MESH_4 RoCE v2.">
+  <link rel="canonical" href="https://aldrise.com/releases/dsv41-v2/">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="ALDRISE">
+  <meta property="og:title" content="ALDRISE Engine DSV41 V2 — 100% Lossless Pure-FP8 DeepSeek-V4.1-Flash on 4&times; DGX Spark">
+  <meta property="og:description" content="Pure C++17 / CUDA 13 engine for unmodified stock DeepSeek-V4.1-Flash-1214 across 4x NVIDIA DGX Sparks: 19,079 tok/s 131K cold prefill, 252.7 tok/s code edits, 99.998% Thinking OFF->ON 60K KV reuse, 1.87 GB/s SieveTok ARM NEON BPE, and switched TOPO_MESH_4 RoCE v2.">
+  <meta property="og:url" content="https://aldrise.com/releases/dsv41-v2/">
+  <meta property="og:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@AldriseAI">
+  <meta name="twitter:title" content="ALDRISE Engine DSV41 V2 — 100% Lossless Pure-FP8 DeepSeek-V4.1-Flash on 4&times; DGX Spark">
+  <meta name="twitter:description" content="Pure C++17 / CUDA 13 engine for unmodified stock DeepSeek-V4.1-Flash-1214 across 4x NVIDIA DGX Sparks: 19,079 tok/s 131K cold prefill, 252.7 tok/s code edits, 99.998% Thinking OFF->ON 60K KV reuse, and 1.87 GB/s SieveTok NEON BPE.">
+  <meta name="twitter:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" class="brand-link" aria-label="ALDRISE Home">
+      <img src="/assets/logo-mark.png" alt="ALDRISE mark" class="brand-mark">
+      <img src="/assets/logo-wordmark.png" alt="ALDRISE" class="brand-wordmark">
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/research/">Research</a>
+      <a href="/releases/" class="active">Releases</a>
+      <a href="/open-source/">Open source</a>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="https://github.com/Aldrise" class="btn-github" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="page-wrap report-wrap">
+    <div class="eyebrow-date"><time datetime="2026-12-21">21 December 2026</time> &middot; Technical release notes</div>
+    <h1 class="article-title">ALDRISE Engine DSV41 V2 &mdash; 100% Lossless Pure-FP8 DeepSeek-V4.1-Flash on 4&times; DGX Spark</h1>
+    <p class="release-lead">ALDRISE Engine DSV41 V2 (<code>v2.0.0</code>) runs <strong>100% unmodified stock <code>deepseek-ai/DeepSeek-V4.1-Flash-1214</code></strong> (552B total / 18B active) across <strong>4&times; NVIDIA DGX Sparks</strong> (<code>GB10 sm_121a</code>, Dual-Rail 400G RoCE v2) in pure C++17 and stock CUDA 13.0&mdash;delivering <strong>19,079 tok/s</strong> cold Pure-FP8 prefill at 131K (<strong>18,384 tok/s</strong> at 262K), <strong>119.4 tok/s</strong> B=1 code and <strong>205.7 tok/s</strong> structured decode, <strong>169.5&ndash;252.7 tok/s</strong> cold full-file code edits, <strong>99.998%</strong> KV cache reuse across Thinking OFF&rarr;ON toggles at 60K (<strong>116 ms</strong> TTFT), and <strong>0.000000 &Delta;</strong> prompt NLL with zero Python runtime.</p>
+    <div class="article-meta-bar">
+      <a href="#benchmarks">Offline benchmarks</a>
+      <a href="#kernels">Lossless Pure-FP8 kernels</a>
+      <a href="#agents">SieveTok &amp; 99.998% KV reuse</a>
+      <a href="#install">Build &amp; launch</a>
+      <a href="https://github.com/Aldrise/aldrise-dsv41-spark/tree/v2.0.0">GitHub <code>v2.0.0</code></a>
+      <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Hugging Face overlay</a>
+    </div>
+    <figure class="release-film" aria-label="ALDRISE Engine DSV41 V2 overview">
+      <video autoplay loop muted playsinline controls preload="metadata" poster="/assets/og-dsv41-v2.png"><source src="/assets/aldrise-dsv41-v2-release.mp4" type="video/mp4"></video>
+      <figcaption>ALDRISE Engine DSV41 V2 &middot; 1080p60 release film (unmute for audio) &middot; <a href="/assets/aldrise-dsv41-v2-release.mp4">Watch full 1080p60 MP4</a></figcaption>
+    </figure>
+
+    <h2 id="benchmarks">1. Strictly-offline performance (4&times; headless DGX Spark, Pure Native FP8)</h2>
+    <p>Every measurement below was captured strictly offline on 4&times; headless NVIDIA DGX Sparks (128 GiB unified LPDDR5X each) against unmodified stock <code>DeepSeek-V4.1-Flash-1214</code> weights with <code>configs/golden_w70_flags.json</code> (<code>DEC_FP4=0</code>, <code>FP4_MODE=0</code>, <code>PF_DENSE_FP4=0</code>, <code>PF_SHARED_FP4=0</code>, <code>PF_WOA_FP4=0</code>, <code>PF_ATTN_KV_FP4=0</code>, <code>PF_WQB_NVF4_Q=0</code>), stock CUDA 13.0, and <code>FastBoot</code> cold startup in <strong>28.05 s</strong> (4/4 pack hits).</p>
+
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="dsv41-bench-table">
+      <div class="table-caption" id="dsv41-bench-table"><strong>Table 1.</strong> Verified strictly-offline ALDRISE Engine DSV41 V2 (<code>v2.0.0</code>) throughput, latency, and fidelity across 4&times; NVIDIA DGX Sparks (<code>TP = 4</code>).</div>
+      <table class="booktabs release-comparison" aria-labelledby="dsv41-bench-table">
+        <thead>
+          <tr><th scope="col">Workload / Metric</th><th scope="col" class="num">Measured (<code>v2.0.0</code>)</th><th scope="col">Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Cold Pure-FP8 prefill (8K / 32K)</th><td class="num"><strong>13,533</strong> / <strong>18,151 tok/s</strong></td><td>Warm replay 4&ndash;13 ms (up to 3.08M tok/s)</td></tr>
+          <tr><th scope="row">Cold Pure-FP8 prefill (65K / 131K / 262K)</th><td class="num"><strong>18,947</strong> / <strong>19,079</strong> / <strong>18,384 tok/s</strong></td><td>Warm replay 15&ndash;54 ms (up to 4.95M tok/s)</td></tr>
+          <tr class="section-start"><th scope="row">B=1 decode (Code / Prose / Structured, T=0)</th><td class="num"><strong>119.4</strong> / <strong>72.8&ndash;79.8</strong> / <strong>205.7 tok/s</strong></td><td>15/15 output gates PASS (9.55 tok/ev structured)</td></tr>
+          <tr><th scope="row">5-tier cold full-file code edits (100L &rarr; 5,000L)</th><td class="num"><strong>169.5 &rarr; 252.7 tok/s</strong></td><td>169.5 &middot; 171.6 &middot; 174.9 &middot; 180.2 &middot; 252.7 tok/s (32K out)</td></tr>
+          <tr><th scope="row">Staggered C4 (4&times; 15.5K in, 400 out)</th><td class="num"><strong>15.17&ndash;15.43 s</strong></td><td>Best 14.90 s &middot; max gap 1.11&ndash;1.39 s &middot; 100% complete</td></tr>
+          <tr><th scope="row">Concurrent throughput (C1 / C2 / C4 / C8)</th><td class="num"><strong>95.9 / 113.9 / 173.9 / 270.3 tok/s</strong></td><td>Spike-free C8 TTFT 0.453&ndash;0.504 s</td></tr>
+          <tr class="section-start"><th scope="row">60K &ldquo;Thinking OFF &rarr; ON&rdquo; KV cache reuse</th><td class="num"><strong>59,835 / 59,836 (99.998%)</strong></td><td>TTFT 3,644 ms &rarr; <strong>116.0 ms</strong> (<strong>31.4&times;</strong> speedup)</td></tr>
+          <tr><th scope="row">SieveTok ARM NEON BPE tokenizer</th><td class="num"><strong>1.87 GB/s</strong> steady (1.72 GB/s cold)</td><td>0 mismatches across 453,975 tokens (61/61 HF exact)</td></tr>
+          <tr><th scope="row">Fidelity (2-hop needles &amp; exact prompt NLL)</th><td class="num"><strong>24 / 24</strong> &middot; <strong>0.000000 &Delta; NLL</strong></td><td>Short 1.300468 / 32K 0.556989 &middot; 1M context &amp; output</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="kernels">2. 100% lossless Pure-FP8 Blackwell kernels &amp; 0-ULP codecs</h2>
+    <p>DSV41 V2 preserves every single target weight and activation format of stock <code>DeepSeek-V4.1-Flash-1214</code>—with <strong>0 compiler warnings</strong> and <strong>0 <code>LOCAL</code> register spills</strong> across all 3,902 CUDA device functions:</p>
+    <ul>
+      <li><strong>0-ULP lossless weight codecs (<code>FP8H-P2144</code> / <code>BF16X-A5</code>) &amp; 4-bit <code>g16</code> HeadScreen:</strong> Reduces LPDDR5X bandwidth across dense, shared FFN, router, Engram, and BF16 <code>lm_head</code> (<code>&minus;75.6 MiB</code> VRAM, <code>&minus;380 &micro;s/step</code> head latency) using 16-segment outward-rounded Cauchy&ndash;Schwarz bounds and cross-rank global lower bounds with zero `.pack` rebuild and 0-ULP exact winners.</li>
+      <li><strong>Unified decode &amp; continuous batching (<code>M = 1..64</code>):</strong> Combines multi-CTA <code>par192</code> router+plan, 2-stream <code>tc_gate_up</code>, dynamic <code>PCTree</code> + 3-tier <code>B=5/7/15</code> drafting, dynamic <code>DraftArgs</code> <code>slot_rings</code> (eliminating CUDA graph LRU thrash), post-accept selective <code>seed_scratch</code>, vectorized <code>blockIdx.z = slot</code> short-prefill attention (960 &rarr; 120 launches), and <code>W57</code> RDMA spin-sync + cancel.</li>
+      <li><strong>Optional hot-swappable drafter overlay (<code>fp8_u9_spark_think.safetensors</code>):</strong> Runs 100% standalone on stock MTP weights, or optionally loads our lossless 7.39 GiB drafter overlay via <code>--mtp-overlay</code> (<code>DSV41_MTP_OVERLAY_HOT</code>) with zero `.pack` rebuild and identical 0.000000 &Delta; target verification math.</li>
+    </ul>
+
+    <h2 id="agents">3. SieveTok ARM NEON BPE, 99.998% Thinking toggle KV reuse &amp; switched RoCE v2</h2>
+    <ul>
+      <li><strong>SieveTok ARM NEON BPE tokenizer (<code>include/neon_bpe_dsv41.hpp</code>):</strong> Boot-time BPE-verified 2B/8B/16B single-token sieves paired with a bit-parallel ARM NEON <code>vqtbl1q_u8</code> 64B ASCII pre-tokenizer (exact Unicode 15.0 scalar fallback) and stateless per-call miss dedup cache reach <strong>290 MB/s</strong> on code and <strong>1.87 GB/s</strong> steady on JSON (1.63&times;&ndash;2.63&times; faster, 0 mismatches across 453,975 tokens vs HuggingFace).</li>
+      <li><strong>99.998% Thinking OFF &rarr; ON KV reuse &amp; multi-slot prefix pool:</strong> Pre-boundary <code>P % 256 == 0</code> checkpoints and <code>&lt;think&gt;/&lt;/think&gt;</code> fallback preserve 59,835 / 59,836 tokens when toggling Thinking OFF&rarr;ON at 60K context (3,644 ms &rarr; 116.0 ms TTFT), while <code>DSV41_PREFIX_SLOTS=2</code> + <code>DSV41_PREFIX_POOL_MIB=2560</code> isolates background title-generation calls from evicting your active coding conversation while auto-clamping safely to 1 slot at 1M context.</li>
+      <li><strong>Zero-Python C++17 OpenAI + Anthropic server &amp; switched <code>TOPO_MESH_4</code>:</strong> Single-pass JSON DOM parsing, 52/52 Jinja2-exact chat template rendering, streaming <code>&lt;think&gt;</code> split, native DSML tool calls (OpenAI <code>tool_calls</code> and Anthropic <code>tool_use</code>), native <code>/v1/messages</code> + <code>/v1/messages/count_tokens</code>, exact first-token <code>top_logprobs</code> (0..20), Prometheus <code>/metrics</code>, and switched 1/2/4-port RoCE v2 discovery via <code>DSV41_ROCE_CIDR</code>.</li>
+    </ul>
+
+    <h2 id="install">4. Build &amp; launch on 4&times; DGX Spark</h2>
+    <p>Requires Ubuntu 24.04 ARM64 (<code>aarch64</code>), CUDA 13.0+, <code>g++</code> (C++17), GNU Make, and <code>libibverbs-dev</code>:</p>
+    <pre><code>git clone --branch v2.0.0 https://github.com/Aldrise/aldrise-dsv41-spark.git
+cd aldrise-dsv41-spark
+make -j$(nproc) all bin/w2b_ring_test bin/test_v2_chat_template bin/test_w61_serving_hooks bin/test_w70_sievetok_serving</code></pre>
+    <p>Pack Engram tables once per rank, then launch with <code>configs/golden_w70_flags.json</code> (or <code>configs/interactive_agent_flags.json</code> for interactive coding agents):</p>
+    <pre><code>./bin/pack_engram --model-dir /path/to/DeepSeek-V4.1-Flash-1214 --out-dir /path/to/local/engram --tp-size 4 --rank &lt;0..3&gt;
+
+./scripts/aldrise_cluster.sh start \
+  --nodes localhost,10.77.1.2,10.77.2.2,10.77.3.2 \
+  --head-ip 10.77.0.1 \
+  --model-dir /path/to/DeepSeek-V4.1-Flash-1214 \
+  --engram-dir /path/to/local/engram \
+  --preset-json configs/golden_w70_flags.json \
+  --port 21888</code></pre>
+    <p>To enable the optional lossless drafter overlay (<code>fp8_u9_spark_think.safetensors</code>, 7.39 GiB), download it from <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Hugging Face</a>, verify against <a href="https://github.com/Aldrise/aldrise-dsv41-spark/blob/v2.0.0/SHA256SUMS.overlays"><code>SHA256SUMS.overlays</code></a>, and pass <code>--mtp-overlay /path/to/fp8_u9_spark_think.safetensors</code>. On switched ConnectX-7 RoCE v2 clusters, prepend <code>DSV41_ROCE_CIDR=&lt;your-subnet&gt;</code>; <code>aldrise_cluster.sh</code> automatically forwards all <code>DSV41_*</code> overrides to every rank.</p>
+    <p><a href="/releases/v8-2/">Qwen4 V8.2 release notes</a> &middot; <a href="/open-source/">Open source</a> &middot; <a href="/releases/">All releases</a></p>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">ALDRISE</div>
+        <div>Aldridge Research in Intelligent Systems Engineering</div>
+        <div><a href="mailto:contact@aldrise.com">contact@aldrise.com</a></div>
+      </div>
+      <div>
+        <div class="footer-links-row">
+          <a href="/research/">Research</a>
+          <a href="/releases/">Releases</a>
+          <a href="/open-source/">Open source</a>
+          <a href="/about/">About</a>
+          <a href="/contact/">Contact</a>
+        </div>
+        <div class="footer-links-row">
+          <a href="https://github.com/Aldrise" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://huggingface.co/ALDRISE" target="_blank" rel="noopener">Hugging Face</a>
+          <a href="https://x.com/AldriseAI" target="_blank" rel="noopener">X</a>
+        </div>
+        <div>&copy; 2026 ALDRISE. Code and weights released under Apache-2.0.</div>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>
