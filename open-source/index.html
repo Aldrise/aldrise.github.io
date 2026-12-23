@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Open source — ALDRISE</title>
-  <meta name="description" content="Build ALDRISE Engine DSV41 V2 (v2.0.1) for DeepSeek-V4.1-Flash-1214 on 4x DGX Spark or ALDRISE Engine V8.2 for Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks with zero Docker or Python runtime dependencies.">
+  <meta name="description" content="Build ALDRISE Engine DSV41 V2 (v2.0.1) for DeepSeek-V4.1-Flash-1214 on 4x DGX Spark or ALDRISE Engine V8.3 for Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks with zero Docker or Python runtime dependencies.">
   <link rel="canonical" href="https://aldrise.com/open-source/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -13,13 +13,13 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ALDRISE">
   <meta property="og:title" content="Open source — ALDRISE">
-  <meta property="og:description" content="Build ALDRISE Engine DSV41 V2 (v2.0.1) for DeepSeek-V4.1-Flash-1214 on 4x DGX Spark or ALDRISE Engine V8.2 for Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks with zero Docker or Python runtime dependencies.">
+  <meta property="og:description" content="Build ALDRISE Engine DSV41 V2 (v2.0.1) for DeepSeek-V4.1-Flash-1214 on 4x DGX Spark or ALDRISE Engine V8.3 for Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks with zero Docker or Python runtime dependencies.">
   <meta property="og:url" content="https://aldrise.com/open-source/">
   <meta property="og:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="Open source — ALDRISE">
-  <meta name="twitter:description" content="Build ALDRISE Engine DSV41 V2 (v2.0.1) for DeepSeek-V4.1-Flash-1214 on 4x DGX Spark or ALDRISE Engine V8.2 for Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks with zero Docker or Python runtime dependencies.">
+  <meta name="twitter:description" content="Build ALDRISE Engine DSV41 V2 (v2.0.1) for DeepSeek-V4.1-Flash-1214 on 4x DGX Spark or ALDRISE Engine V8.3 for Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks with zero Docker or Python runtime dependencies.">
   <meta name="twitter:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,9 +45,9 @@
 
   <main class="page-wrap report-wrap">
     <h1 class="page-title">Open source</h1>
-    <p class="page-deck">Build <a href="/research/dsv41-v2/">ALDRISE Engine DSV41 V2</a> (DeepSeek-V4.1-Flash-1214 on 4&times; DGX Spark) or <a href="/releases/v8-2/">ALDRISE Engine V8.2</a> (Qwen4-35B-A3B on 1&ndash;4 DGX Sparks).</p>
+    <p class="page-deck">Build <a href="/research/dsv41-v2/">ALDRISE Engine DSV41 V2</a> (DeepSeek-V4.1-Flash-1214 on 4&times; DGX Spark) or <a href="/releases/v8-3/">ALDRISE Engine V8.3</a> (Qwen4-35B-A3B on 1&ndash;4 DGX Sparks).</p>
     <p><strong>DSV41 V2:</strong> <a href="https://github.com/Aldrise/aldrise-dsv41-spark/tree/v2.0.1">GitHub <code>v2.0.1</code></a> &middot; <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Optional HF overlay</a> &middot; <a href="/research/dsv41-v2/">Architecture paper</a></p>
-    <p><strong>Qwen4 V8.2:</strong> <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.2.0">GitHub <code>v8.2.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">Weights on Hugging Face</a> &middot; <a href="/releases/v8-2/#scaling">Benchmarks</a></p>
+    <p><strong>Qwen4 V8.3:</strong> <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.3.0">GitHub <code>v8.3.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">Weights on Hugging Face</a> &middot; <a href="/releases/v8-3/#benchmarks">Benchmarks</a></p>
 
     <h2>Run DSV41 V2 (<code>v2.0.1</code>) on 4&times; DGX Spark</h2>
     <pre><code>git clone --branch v2.0.1 https://github.com/Aldrise/aldrise-dsv41-spark.git
@@ -55,20 +55,28 @@ cd aldrise-dsv41-spark
 make -j$(nproc) all bin/w2b_ring_test bin/test_v2_chat_template bin/test_w61_serving_hooks bin/test_w70_sievetok_serving</code></pre>
     <p>Runs 100% standalone on unmodified stock <code>deepseek-ai/DeepSeek-V4.1-Flash-1214</code> weights at strict native target precision (0 extra weight downloads required), bundling <code>configs/golden_w72_flags.json</code>, <code>assets/cfmlp_1214_w58_b15.bin</code>, and <code>assets/vocab_lut_49152.bin</code>, with an optional hot-swappable drafter overlay (<code>fp8_u11_spark_super.safetensors</code>, 7.39 GiB, <code>SHA-256: 59c4db4dbc3ea2b8bbf80710b3646a1e9f1d1f21ad84a05a29df285cb84d8fc8</code>) on <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Hugging Face</a>. See the <a href="/releases/dsv41-v2/#install">launch guide</a> and <a href="/research/dsv41-v2/">architecture paper</a>.</p>
 
-    <h2>Run V8.2 on DGX Spark</h2>
-    <p>Use a DGX Spark with CUDA 13, GNU Make, and a C++17 compiler (<code>libibverbs-dev</code> enables <code>build/libspark_rdma_tp3.so</code> for 2-to-4-Spark clusters). Clone the <code>v8.2.0</code> tag and build all native targets:</p>
-    <pre><code>git clone --branch v8.2.0 https://github.com/Aldrise/aldrise-qwen4-spark.git
+    <h2>Run V8.3 on DGX Spark</h2>
+    <p>Use a DGX Spark with stock CUDA 13.0, GNU Make, and a C++17 compiler (<code>libibverbs-dev</code> enables <code>build/libspark_rdma_tp3.so</code> for 2-to-4-Spark clusters). Clone the <code>v8.3.0</code> tag and build all native targets:</p>
+    <pre><code>git clone --branch v8.3.0 https://github.com/Aldrise/aldrise-qwen4-spark.git
 cd aldrise-qwen4-spark
 make -j4</code></pre>
-    <p><strong>Upgrading from V8.0 or V8.1?</strong> Reuse your existing checkpoint (either the 11-shard RadixArk or 4-shard NVIDIA NVFP4 snapshot) and all 40 files in <a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.2.0/SHA256SUMS.sidecars"><code>SHA256SUMS.sidecars</code></a>—<strong>0 GB of new weights</strong> are required. New installations can run <code>./scripts/setup_and_download.sh</code>.</p>
-    <p>Verify checksums offline and start the bare-metal C++17 stack (zero Docker, zero Python runtime):</p>
+    <p><strong>Upgrading from V8.0, V8.1, or V8.2?</strong> Reuse your existing checkpoint (either the 11-shard RadixArk or 4-shard NVIDIA NVFP4 snapshot) and all 40 files in <a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.3.0/SHA256SUMS.sidecars"><code>SHA256SUMS.sidecars</code></a>&mdash;<strong>0 GB of new weights</strong> are required. New installations can run <code>./scripts/setup_and_download.sh</code>.</p>
+    <p>Verify checksums offline and start the bare-metal C++17 text stack (zero Docker, zero Python runtime):</p>
     <pre><code>./scripts/start_aldrise_v82_native.sh --check --verify-hashes
 ./scripts/start_aldrise_v82_native.sh</code></pre>
-    <p>When GPU-preloaded multimodal vision (<code>Qwen4ExpVisionModel</code>) is required, launch the companion containerized frontend with <code>./scripts/start_aldrise_v8.sh</code>. For 2, 3, or 4 DGX Sparks connected over 200 Gb/s RoCE v2, see <a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.2.0/docs/MULTI_TP_TOOLS.md"><code>docs/MULTI_TP_TOOLS.md</code></a> and <code>scripts/aldrise_q4_cluster.py</code>.</p>
-    <p>The native C++17 frontend supports OpenAI chat and completions, Anthropic Messages, streaming, tools, first-token chat <code>logprobs</code>, and <code>/tokenize</code> with zero Docker or Python runtime dependencies; the companion containerized frontend adds GPU-preloaded <code>Qwen4ExpVisionModel</code> image support. The engine uses the Apache-2.0 license. Checkpoint and sidecar licenses apply separately.</p>
-    <p>Looking for earlier guides? See the <a href="/releases/v8-1/#upgrade">V8.1 release notes</a> or the <a href="/releases/v8-0/#reproduce">V8.0 architecture paper</a>.</p>
+    <p>When GPU-preloaded multimodal vision (<code>Qwen4ExpVisionModel</code>) is required, launch the companion containerized frontend with <code>./scripts/start_aldrise_v8.sh</code>. For 2, 3, or 4 DGX Sparks connected over 200 Gb/s RoCE v2, see <a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.3.0/docs/MULTI_TP_TOOLS.md"><code>docs/MULTI_TP_TOOLS.md</code></a> and <code>scripts/aldrise_q4_cluster.py</code>.</p>
+    <p>The native C++17 frontend supports OpenAI chat and completions, Anthropic Messages, RFC 9112 chunked SSE streaming, streaming <code>tool_calls</code>, full-token chat <code>logprobs</code>, and <code>/tokenize</code> with zero Docker or Python runtime dependencies; the companion containerized frontend adds GPU-preloaded <code>Qwen4ExpVisionModel</code> image support. The engine uses the Apache-2.0 license. Checkpoint and sidecar licenses apply separately.</p>
+    <p>Looking for earlier guides? See the <a href="/releases/v8-2/#upgrade">V8.2 release notes</a>, <a href="/releases/v8-1/#upgrade">V8.1 release notes</a>, or the <a href="/releases/v8-0/#reproduce">V8.0 architecture paper</a>.</p>
 
     <h2 id="citation">Cite this work</h2>
+    <pre><code>@misc{aldrise2026v83,
+  title  = {ALDRISE Engine V8.3 — 18.3K cold prefill, 11/12 zero-loss single build, 10.33 s staggered C4, and 480.8 tok/s C8 on DGX Spark},
+  author = {{ALDRISE}},
+  year   = {2026},
+  month  = dec,
+  note   = {Technical release notes, ALDRISE Engine V8.3 (v8.3.0)},
+  url    = {https://aldrise.com/releases/v8-3/}
+}</code></pre>
     <pre><code>@misc{aldrise2026dsv41v2,
   title  = {ALDRISE Engine DSV41 V2: Stock-Weight 552B DeepSeek-V4.1-Flash Inference, 0-ULP Codecs, SieveTok ARM NEON Tokenization, and 99.998\% Thinking-Toggle KV Continuity across 4x DGX Spark},
   author = {{ALDRISE}},

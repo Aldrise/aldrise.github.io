@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ALDRISE Engine V8.3 — 18.3K cold prefill, 11/12 zero-loss single build, 10.33s C4, and 480.8 tok/s C8 on DGX Spark</title>
+  <meta name="description" content="ALDRISE Engine V8.3 runs Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks (stock CUDA 13.0) with 18,281 tok/s cold prefill, 2-7 ms warm prefix replay, 11/12 executable quality, 24/24 needles in 99.7s, 272.3 code / 420.6 structured decode, 10.33 s staggered C4, 480.8 tok/s C8, RFC 9112 SSE, and 0 GB of new weights.">
+  <link rel="canonical" href="https://aldrise.com/releases/v8-3/">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="ALDRISE">
+  <meta property="og:title" content="ALDRISE Engine V8.3 — 18.3K cold prefill, 11/12 zero-loss single build, and 480.8 tok/s C8 on DGX Spark">
+  <meta property="og:description" content="18,281 tok/s cold prefill on stock CUDA 13.0, 2-7 ms warm replay (36.75M tok/s at 262K), 11/12 executable quality, 24/24 needles in 99.7s, 10.33 s staggered C4, 480.8 tok/s C8, and 0 GB of new weights.">
+  <meta property="og:url" content="https://aldrise.com/releases/v8-3/">
+  <meta property="og:image" content="https://aldrise.com/assets/og-v82.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@AldriseAI">
+  <meta name="twitter:title" content="ALDRISE Engine V8.3 — 18.3K cold prefill, 11/12 zero-loss single build, and 480.8 tok/s C8 on DGX Spark">
+  <meta name="twitter:description" content="18,281 tok/s cold prefill on stock CUDA 13.0, 11/12 executable quality, 24/24 needles in 99.7s, 272.3 code / 136.2 prose / 420.6 structured, 10.33 s staggered C4, 480.8 tok/s C8, and 0 GB of new weights.">
+  <meta name="twitter:image" content="https://aldrise.com/assets/og-v82.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" class="brand-link" aria-label="ALDRISE Home">
+      <img src="/assets/logo-mark.png" alt="ALDRISE mark" class="brand-mark">
+      <img src="/assets/logo-wordmark.png" alt="ALDRISE" class="brand-wordmark">
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/research/">Research</a>
+      <a href="/releases/" class="active">Releases</a>
+      <a href="/open-source/">Open source</a>
+      <a href="/about/">About</a>
+      <a href="/contact/">Contact</a>
+      <a href="https://github.com/Aldrise" class="btn-github" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="page-wrap report-wrap">
+    <div class="eyebrow-date"><time datetime="2026-12-23">23 December 2026</time> &middot; Technical release notes</div>
+    <h1 class="article-title">ALDRISE Engine V8.3 &mdash; 18.3K cold prefill, 11/12 zero-loss single build, 10.33 s staggered C4, and 480.8 tok/s C8 on DGX Spark</h1>
+    <p class="release-lead">ALDRISE Engine V8.3 brings a zero-spill <code>sm_121a</code> prefill kernel suite to <code>Qwen4-35B-A3B</code> on stock CUDA 13.0&mdash;pushing single-Spark cold prefill to <strong>18,187 tok/s</strong> at 32K, <strong>18,281 tok/s</strong> at 131K, and <strong>18,028 tok/s</strong> at 262K (<strong>+15.4% to +19.7%</strong> over V8.2), cutting staggered C4 wall time to <strong>10.33 s</strong>, lifting 8-stream aggregate decode to <strong>480.8 tok/s</strong>, and raising executable quality to <strong>11/12</strong> (5/5 coding tasks) in <strong>one uncompromising default build</strong> with <strong>0 GB of new weights</strong>.</p>
+    <div class="article-meta-bar">
+      <a href="#prefill">18.3K prefill kernels</a>
+      <a href="#single-build">Zero-loss single build</a>
+      <a href="#benchmarks">V8.3 vs V8.2 benchmarks</a>
+      <a href="#serving">RFC 9112 &amp; Shadow SAM</a>
+      <a href="#upgrade">Install &amp; upgrade</a>
+      <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.3.0">GitHub <code>v8.3.0</code></a>
+      <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">Hugging Face</a>
+    </div>
+
+    <h2 id="prefill">1. W17 zero-spill <code>sm_121a</code> prefill kernel suite (18.3K tok/s on stock CUDA 13.0)</h2>
+    <p>In V8.1 and V8.2, cold prefill plateaued at 15.1K&ndash;15.8K tok/s because dense projections fell back to FP8 across 16 outer layers and chunks below 8,192 rows, while hyper-connection residual writes, QSA scoring, Top-512 selection, and GDN <code>BA</code> projections consumed extra LPDDR5x round-trips. V8.3 replaces those stages with a unified zero-spill <code>sm_121a</code> kernel family (<code>Q4_W17_*</code>) compiled on stock CUDA 13.0:</p>
+    <ul>
+      <li><strong>Custom <code>128&times;128&times;K128</code> 2-CTA/SM zero-spill NVFP4 GEMM (<code>w17_nvf4_k128_k</code>):</strong> Packs BF16 activations directly into K-major NVFP4 slabs and executes across all 40 layers for chunks <code>M &ge; 4096</code> (<code>Q4_PF_NVFP4_MASK=5</code>, <code>Q4_PF_NVFP4_SKIP_EARLY=0</code>, <code>Q4_PF_NVFP4_SKIP_LATE=0</code>) with zero register spills.</li>
+      <li><strong>Overlapped HC <code>W_up</code> &amp; symmetric INT6 L2-discard residual (<code>Q4_W17_H6=1</code>):</strong> Overlaps Tensor-Core MMA with Sigmoid gating in <code>W_up</code> and compresses prefill HC residual traffic into symmetric INT6 (<code>35.5 dB</code> SQNR, 99 registers, 0 spills) with L2-discard eviction.</li>
+      <li><strong>Native NVFP4 QSA scorer &amp; 512-thread register-cached Top-512 radix selector (<code>Q4_W17_QSA=1</code>, <code>Q4_W17_SEL512=1</code>):</strong> Scores sparse-attention indexer pages natively in NVFP4 (3 CTAs/SM, 0 spills) and caches up to 65K-context groups directly in registers (64 registers, 0 spills) for bit-identical Top-512 selection.</li>
+      <li><strong>Fused FP8 GDN <code>BA</code> GEMM &amp; shared-gate MoE reduction (<code>Q4_W17_BA_FP8=1</code>, <code>Q4_W17_SH_GATE=1</code>):</strong> Computes 30 layers of GDN <code>BA</code> projections in per-row FP8 (0.66 ms across all 30 layers, 0 spills) and folds the shared-expert gate directly into ordered MoE reduction.</li>
+    </ul>
+    <p>Across five cold prompt depths (every pair verified with <code>cached_tokens = 0</code>), V8.3 sustains <strong>17,499 tok/s at 8K</strong> (0.47 s), <strong>18,187 tok/s at 32K</strong> (1.80 s), <strong>18,273 tok/s at 65K</strong> (3.59 s), <strong>18,281 tok/s at 131K</strong> (7.17 s), and <strong>18,028 tok/s at 262K</strong> (14.54 s), with immediate warm prefix replays landing in <strong>2&ndash;7 ms</strong> (up to <strong>36.75M tok/s</strong> at 262K).</p>
+
+    <h2 id="single-build">2. One uncompromising build: exact V8.2 intelligence + faster serving</h2>
+    <p>During V8.3 development we also benchmarked an aggressive speed preset (<code>2.01-bpw</code> MIP2 routed experts + Top-8 routing inside <code>&lt;think&gt;</code>) that reached 303.7 tok/s single-stream code decode and 529.2 tok/s at C=8. On execution-graded testing and real-world agentic coding (building a playable platformer end to end at <code>temperature = 1.0</code>), that preset showed measurable reasoning regressions: 2&times;&ndash;3.8&times; longer Go thinking traces, a failed <code>statement-redact</code> task, and broken jump physics. We rejected that preset entirely rather than hiding degraded intelligence behind a mode switch.</p>
+    <p>We also tested pure Cauchy&ndash;Schwarz <code>Q2-g64</code> and <code>Q3-g64</code> <code>lm_head</code> pruning on 512 real held-out Qwen4 hidden states (<code>||h||<sub>2</sub> = 85.45</code>): 99.9% of the vocabulary survived exact bounds (<code>1,183 MB</code>, 3.4&times; slower than <code>NVFP4+PCA32</code>), so we killed it immediately.</p>
+    <p>Instead, V8.3 ships <strong>one default build</strong> that preserves the exact V8.2 decode weights and routing while accelerating serving and batching without touching single-stream reasoning fidelity:</p>
+    <ul>
+      <li><strong>Exact V8.2 weights &amp; phase routing:</strong> Unchanged <code>osaq295</code> (2.95/3.30 bpw) routed experts + <code>--moe-qtip-safe25b</code> + Top-12 thinking-only routing (<code>11/12</code> executable quality, passing all 5 coding tasks including <code>go-worker-pool</code>, <code>go-transfer-ledger</code>, and <code>statement-redact</code>).</li>
+      <li><strong><code>HOT32K=1</code> + overlapped LM head (<code>Q4_W18_LM_OVERLAP=1</code>):</strong> Audited at <strong>0 / 34,939 (0.0000%)</strong> BF16 misses at greedy <code>temperature = 0</code>; at <code>temperature &gt; 0</code> (interactive coding agents), <code>HOT32K</code> is automatically bypassed in favor of exact BF16 Top-K (<code>w19_stoch</code>, 0 errors across 1,314,300 audited ranks).</li>
+      <li><strong>Guarded multi-request Batch-LOD (<code>--batch-ecap 48 --batch-ecap-outer 4</code>) &amp; ragged short prefill (<code>Q4_RAGGED_SHORT_PF=1</code>):</strong> Strictly guarded to <code>batch_B &ge; 2</code> (zero effect on single-user <code>B = 1</code> decode) while protecting the first 4 and last 4 layers, paired with <code>Q4_BURST_WAIT_MS=3</code> / <code>Q4_BURST_NEXT_MS=2</code> and <code>Q4_W16_TRIALS=24-10-1-1-0-0-0-14-0</code> to bring staggered C4 down to <strong>10.33 s</strong> and C=8 aggregate up to <strong>480.8 tok/s</strong>.</li>
+    </ul>
+
+    <h2 id="benchmarks">3. Verified V8.3 vs. V8.2 / V8.1 benchmarks (1&times; NVIDIA DGX Spark)</h2>
+    <p>All V8.3 metrics come from one continuous, strictly offline seven-lane run of the single default build on 1&times; NVIDIA DGX Spark (<code>GB10 sm_121a</code>, stock CUDA 13.0). V8.2 shared V8.1&rsquo;s <code>osaq295</code> decode kernels and added the bare-metal C++17 frontend; both the published V8.2 numbers and the same-protocol V8.1 seven-lane baseline are shown alongside V8.3 below.</p>
+
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="v83-compare-table">
+      <div class="table-caption" id="v83-compare-table"><strong>Table 1.</strong> Single-Spark (<code>TP = 1</code>) comparison of ALDRISE Engine V8.1 (7-lane baseline), V8.2 (published release notes), and V8.3 (single default build, stock CUDA 13.0). Lower is better for wall time, replay TTFT, and NLL.</div>
+      <table class="booktabs release-comparison" aria-labelledby="v83-compare-table">
+        <thead>
+          <tr><th scope="col">Workload / Metric</th><th scope="col" class="num">V8.1 (7-lane)</th><th scope="col" class="num">V8.2 (published)</th><th scope="col" class="num">V8.3 (single build)</th><th scope="col" class="num">&Delta; vs. V8.2 / V8.1</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Cold prefill @ 8K (<code>cached=0</code>)</th><td class="num">15,115 tok/s</td><td class="num">&mdash;</td><td class="num"><strong>17,499 tok/s</strong> (0.47 s)</td><td class="num"><strong>+15.8%</strong></td></tr>
+          <tr><th scope="row">Cold prefill @ 32K (<code>cached=0</code>)</th><td class="num">15,663 tok/s</td><td class="num">&mdash;</td><td class="num"><strong>18,187 tok/s</strong> (1.80 s)</td><td class="num"><strong>+16.1%</strong></td></tr>
+          <tr><th scope="row">Cold prefill @ 65K (<code>cached=0</code>)</th><td class="num">15,654 tok/s</td><td class="num">15,828 tok/s</td><td class="num"><strong>18,273 tok/s</strong> (3.59 s)</td><td class="num"><strong>+15.4%</strong></td></tr>
+          <tr><th scope="row">Cold prefill @ 131K (<code>cached=0</code>)</th><td class="num">15,454 tok/s</td><td class="num">15,594 tok/s</td><td class="num"><strong>18,281 tok/s</strong> (7.17 s)</td><td class="num"><strong>+17.2%</strong></td></tr>
+          <tr><th scope="row">Cold prefill @ 262K (<code>cached=0</code>)</th><td class="num">14,928 tok/s</td><td class="num">15,059 tok/s</td><td class="num"><strong>18,028 tok/s</strong> (14.54 s)</td><td class="num"><strong>+19.7%</strong></td></tr>
+          <tr><th scope="row">Warm exact prefix replay (8K / 32K / 262K)</th><td class="num">0.01&ndash;0.02 s</td><td class="num">0.006 s @ 256K</td><td class="num"><strong>2 / 3 / 7 ms</strong> (36.75M tok/s)</td><td class="num"><strong>Flat ms</strong></td></tr>
+          <tr class="section-start"><th scope="row">Code decode (median / peak)</th><td class="num">276.1 tok/s</td><td class="num">&mdash;</td><td class="num"><strong>272.3</strong> / <strong>279.9 tok/s</strong></td><td class="num">Same-class (15/15 gates)</td></tr>
+          <tr><th scope="row">Prose decode (median / peak)</th><td class="num">134.7 tok/s</td><td class="num">134.7 tok/s</td><td class="num"><strong>136.2</strong> / <strong>139.1 tok/s</strong></td><td class="num"><strong>+1.5 tok/s</strong></td></tr>
+          <tr><th scope="row">Structured output (median / peak)</th><td class="num">412.7 tok/s</td><td class="num">&mdash;</td><td class="num"><strong>420.6</strong> / <strong>437.9 tok/s</strong></td><td class="num"><strong>+7.9 tok/s</strong></td></tr>
+          <tr class="section-start"><th scope="row">Staggered C=4 wall time (median / best)</th><td class="num">11.78 s</td><td class="num">&mdash;</td><td class="num"><strong>10.33 s</strong> / <strong>10.21 s</strong></td><td class="num"><strong>&minus;1.45 s (&minus;12.3%)</strong></td></tr>
+          <tr><th scope="row">Staggered C=4 max visible gap</th><td class="num">0.83 s</td><td class="num">&mdash;</td><td class="num"><strong>0.79 s</strong></td><td class="num"><strong>&minus;0.04 s</strong></td></tr>
+          <tr><th scope="row">Concurrent aggregate @ C=1 / C=2 / C=4</th><td class="num">181.3 / 222.4 / 307.0</td><td class="num">&mdash;</td><td class="num"><strong>202.3</strong> / <strong>206.1</strong> / <strong>369.3 tok/s</strong></td><td class="num"><strong>+20.3% @ C=4</strong></td></tr>
+          <tr><th scope="row">Concurrent aggregate @ C=8</th><td class="num">423.6 tok/s</td><td class="num">437.4 tok/s</td><td class="num"><strong>480.8 tok/s</strong> (69.9/stream)</td><td class="num"><strong>+43.4 tok/s (+9.9%)</strong></td></tr>
+          <tr class="section-start"><th scope="row">Executable quality (12 tasks)</th><td class="num">10/12</td><td class="num">10/12</td><td class="num"><strong>11/12 PASS</strong> (5/5 coding)</td><td class="num"><strong>+1 task (statement-redact)</strong></td></tr>
+          <tr><th scope="row">Long-context 2-hop needles (16K&ndash;131K)</th><td class="num">24/24</td><td class="num">24/24</td><td class="num"><strong>24/24 (100%) in 99.74 s</strong></td><td class="num">100% recall</td></tr>
+          <tr><th scope="row">Prompt-logprob NLL (short / 32K / overall)</th><td class="num">1.3248 / 0.6205</td><td class="num">1.3248 / 0.6205</td><td class="num"><strong>1.3271</strong> / <strong>0.6231</strong> / <strong>0.9292</strong></td><td class="num">0 non-finite (55,671 tok)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Live 126K coding-agent verification:</strong> In an interactive multimodal OpenChamber session at <code>temperature = 1.0</code>, <code>top_k = 20</code> running directly on V8.3 (containerized <code>server_ipc.py</code> with GPU-preloaded vision), turns at <strong>118K&ndash;126,001 tokens</strong> sustained <strong>40&ndash;50 ms TTFT</strong> (99.987% prefix-cache hit) and <strong>147.7&ndash;212.2 tok/s</strong> decode (up to 5.84 accepted tokens/step).</p>
+
+    <h2 id="serving">4. RFC 9112 SSE hardening, Issue #38 fix, Shadow SAM &amp; community PRs</h2>
+    <ul>
+      <li><strong>RFC 9112 chunked SSE &amp; socket hardening (<code>src/aldrise_q4_http.cpp</code>, <code>server/server_ipc.py</code>):</strong> Proper HTTP/1.1 <code>Transfer-Encoding: chunked</code> SSE framing with explicit <code>0\r\n\r\n</code> terminator, <code>Cache-Control: no-cache, no-transform</code>, <code>X-Accel-Buffering: no</code>, <code>TCP_NODELAY</code>, <code>EAGAIN/POLLOUT</code> write retry, chunked request body parsing, and instant <code>Expect: 100-continue</code>.</li>
+      <li><strong>Issue #38 capability advertisement fix:</strong> Bare-metal <code>build/q4_http</code> <code>/v1/models</code> now accurately advertises text-only capabilities (<code>vision: false</code>, <code>image: false</code>) so multimodal clients do not silently send images to the text-only native server; use <code>scripts/start_aldrise_v8.sh</code> (<code>server/server_ipc.py</code>) whenever GPU-preloaded vision is required.</li>
+      <li><strong>Opt-in Format-Aware JSON/Diff Shadow SAM (<code>src/dual_sam_v2.cpp</code>):</strong> Set <code>Q4_SAM_JSON_SHADOW=1</code> (JSON-escaped tool calls) or <code>Q4_SAM_JSON_SHADOW=2</code> (JSON + unified-diff <code>+</code>/space line prefixes) to lazily index format-transformed prompt views when BPE token boundaries shift across escaped strings or diffs (<code>&lt;50 ns</code> L1 trigger check, zero build overhead on ordinary prose/code).</li>
+      <li><strong>Merged community &amp; reliability upgrades since <code>v8.2.0</code>:</strong> Full-token chat <code>logprobs</code> (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/pull/28">#28</a>), multi-conversation prefix-cache retention with elastic VMM slot release/trim &amp; QuickGate G9 (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/pull/29">#29</a>, <a href="https://github.com/Aldrise/aldrise-qwen4-spark/pull/31">#31</a>), short prompts starting beside long prefills between chunks (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/pull/32">#32</a>), opt-in 25% mid-size reasoning budget cap (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/pull/33">#33</a>), opt-in Batch-LOD (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/pull/34">#34</a>), streaming <code>tool_calls</code> in <code>q4_http</code> (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/pull/35">#35</a>), opt-in per-slot prompt snapshots <code>Q4_SLOT_SNAPS=1</code> (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/pull/36">#36</a>), and oldest-first prefix-archive pruning.</li>
+    </ul>
+
+    <h2 id="upgrade">5. Install, upgrade, checksums &amp; acknowledgments</h2>
+    <p>Use a DGX Spark with stock CUDA 13.0, GNU Make, and a C++17 compiler (<code>libibverbs-dev</code> enables <code>build/libspark_rdma_tp3.so</code> for 2-to-4-Spark clusters). Clone the <code>v8.3.0</code> tag and build all native targets:</p>
+    <pre><code>git clone --branch v8.3.0 https://github.com/Aldrise/aldrise-qwen4-spark.git
+cd aldrise-qwen4-spark
+make -j4</code></pre>
+    <p><strong>Upgrading from V8.0, V8.1, or V8.2?</strong> Reuse your existing checkpoint (either the 11-shard RadixArk or 4-shard NVIDIA NVFP4 snapshot) and all 40 files in <a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.3.0/SHA256SUMS.sidecars"><code>SHA256SUMS.sidecars</code></a>&mdash;<strong>0 GB of new weights</strong> are required. New installations can run <code>./scripts/setup_and_download.sh</code>.</p>
+    <p>Verify checksums offline and start the bare-metal C++17 text stack (zero Docker, zero Python runtime):</p>
+    <pre><code>./scripts/start_aldrise_v82_native.sh --check --verify-hashes
+./scripts/start_aldrise_v82_native.sh</code></pre>
+    <p>When GPU-preloaded multimodal vision (<code>Qwen4ExpVisionModel</code>) is required, launch the companion containerized frontend with <code>./scripts/start_aldrise_v8.sh</code>.</p>
+
+    <h3>Build &amp; benchmark SHA-256 digests</h3>
+    <ul>
+      <li><code>build/q4_engine</code>: <code>099391d70f8b1ae62de3e416c456dae8aaea0490b2025de8eaf54c565281f7e7</code></li>
+      <li><code>build/q4_http</code>: <code>5bc83515b271e267353005d51dc18d7ed2ef4da71760274db54bad55ab77ba56</code></li>
+      <li><code>build/libdual_sam_v2.so</code>: <code>e53d2bcd3dd5e022ea677d010e552e523dacaaabd3c8f398f0e9cadefe7a698d</code></li>
+      <li>Certified 7-lane <code>result.json</code>: <code>54a08f87846a4d42974ad98815b89fd9aba5f0a1efcb36f6b85f2ff393b38576</code></li>
+    </ul>
+
+    <p>Thanks to community contributors <a href="https://github.com/zachisfine">@zachisfine</a> (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/pull/33">#33</a>, <a href="https://github.com/Aldrise/aldrise-qwen4-spark/pull/34">#34</a>), <a href="https://github.com/scottleimroth">@scottleimroth</a> (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/pull/36">#36</a>), <a href="https://github.com/GottZ">@GottZ</a> (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/pull/26">#26</a>, <a href="https://github.com/Aldrise/aldrise-qwen4-spark/issues/25">#25</a>), and <a href="https://github.com/Blackwellboy">@Blackwellboy</a> (<a href="https://github.com/Aldrise/aldrise-qwen4-spark/pull/10">#10</a>&ndash;<a href="https://github.com/Aldrise/aldrise-qwen4-spark/pull/21">#21</a>), as well as everyone who filed issues and stress-tested long-context serving.</p>
+    <p><a href="/releases/v8-2/">V8.2 release notes</a> &middot; <a href="/releases/v8-1/">V8.1 release notes</a> &middot; <a href="/releases/v8-0/">V8.0 architecture paper</a> &middot; <a href="/releases/">All releases</a></p>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">ALDRISE</div>
+        <div>Aldridge Research in Intelligent Systems Engineering</div>
+        <div><a href="mailto:contact@aldrise.com">contact@aldrise.com</a></div>
+      </div>
+      <div>
+        <div class="footer-links-row">
+          <a href="/research/">Research</a>
+          <a href="/releases/">Releases</a>
+          <a href="/open-source/">Open source</a>
+          <a href="/about/">About</a>
+          <a href="/contact/">Contact</a>
+        </div>
+        <div class="footer-links-row">
+          <a href="https://github.com/Aldrise" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://huggingface.co/ALDRISE" target="_blank" rel="noopener">Hugging Face</a>
+          <a href="https://x.com/AldriseAI" target="_blank" rel="noopener">X</a>
+        </div>
+        <div>&copy; 2026 ALDRISE. Code and weights released under Apache-2.0.</div>
+      </div>
+    </div>
+  </footer>
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>

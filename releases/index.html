@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Releases — ALDRISE</title>
-  <meta name="description" content="ALDRISE Engine DSV41 V2 (v2.0.1) and Qwen4 Engine V8.2 technical notes, software, and weights with the V8.1, V8.0, V5.9.2 and V5.8.5 release archive.">
+  <meta name="description" content="ALDRISE Engine V8.3 (Qwen4) and DSV41 V2 (v2.0.1) technical notes, software, and weights with the V8.2, V8.1, V8.0, V5.9.2 and V5.8.5 release archive.">
   <link rel="canonical" href="https://aldrise.com/releases/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -13,13 +13,13 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ALDRISE">
   <meta property="og:title" content="Releases — ALDRISE">
-  <meta property="og:description" content="ALDRISE Engine DSV41 V2 (v2.0.1) and Qwen4 Engine V8.2 technical notes, software, and weights with the V8.1, V8.0, V5.9.2 and V5.8.5 release archive.">
+  <meta property="og:description" content="ALDRISE Engine V8.3 (Qwen4) and DSV41 V2 (v2.0.1) technical notes, software, and weights with the V8.2, V8.1, V8.0, V5.9.2 and V5.8.5 release archive.">
   <meta property="og:url" content="https://aldrise.com/releases/">
   <meta property="og:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="Releases — ALDRISE">
-  <meta name="twitter:description" content="ALDRISE Engine DSV41 V2 (v2.0.1) and Qwen4 Engine V8.2 technical notes, software, and weights with the V8.1, V8.0, V5.9.2 and V5.8.5 release archive.">
+  <meta name="twitter:description" content="ALDRISE Engine V8.3 (Qwen4) and DSV41 V2 (v2.0.1) technical notes, software, and weights with the V8.2, V8.1, V8.0, V5.9.2 and V5.8.5 release archive.">
   <meta name="twitter:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,7 +48,13 @@
     <p class="page-deck">ALDRISE Engine releases, model-specific weight distributions, and technical reports.</p>
 
     <hr class="section-rule">
-    <div class="eyebrow-date">December 23, 2026 &middot; Current release &middot; Technical notes</div>
+    <div class="eyebrow-date">December 23, 2026 &middot; Current Qwen4 release &middot; Technical notes</div>
+    <h2 style="margin-top:4px;"><a href="/releases/v8-3/">ALDRISE Engine V8.3 &mdash; 18.3K cold prefill, 11/12 zero-loss single build, 10.33 s C4, and 480.8 tok/s C8 on DGX Spark</a></h2>
+    <p>V8.3 adds the W17 zero-spill <code>sm_121a</code> prefill kernel suite on stock CUDA 13.0&mdash;lifting <code>Qwen4-35B-A3B</code> cold prefill to <strong>18,187 tok/s</strong> at 32K, <strong>18,281 tok/s</strong> at 131K, and <strong>18,028 tok/s</strong> at 262K (<strong>2&ndash;7 ms</strong> / <strong>36.75M tok/s</strong> warm replay)&mdash;while preserving exact V8.2 decode weights and Top-12 thinking-only routing in one single build (<strong>11/12</strong> executable quality, <strong>24/24</strong> needles in 99.74 s, <strong>272.3</strong> code / <strong>136.2</strong> prose / <strong>420.6 tok/s</strong> structured, <strong>10.33 s</strong> staggered C4, <strong>480.8 tok/s</strong> C8), plus RFC 9112 chunked SSE, Issue #38 capability fix, opt-in Format-Aware JSON/Diff Shadow SAM, and <strong>0 GB of new weights</strong>.</p>
+    <p><a href="/releases/v8-3/"><strong>Read the V8.3 release notes &rarr;</strong></a> &middot; <a href="/open-source/">Installation</a> &middot; <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.3.0">GitHub <code>v8.3.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">Weights on Hugging Face</a></p>
+
+    <hr class="section-rule">
+    <div class="eyebrow-date">December 23, 2026 &middot; Current DSV41 release &middot; Technical notes</div>
     <h2 style="margin-top:4px;"><a href="/releases/dsv41-v2/">ALDRISE Engine DSV41 V2 (v2.0.1) &mdash; Stock-Weight DeepSeek-V4.1-Flash on 4&times; DGX Spark</a></h2>
     <p>DSV41 V2 (<code>v2.0.1</code>) runs 100% unmodified stock <code>DeepSeek-V4.1-Flash-1214</code> (552B / 18B active) across 4&times; NVIDIA DGX Sparks in pure C++17 and stock CUDA 13.0 at <strong>100% strict native target precision</strong> (Pure-FP8 dense, native <code>MXFP8&times;MXFP4</code> routed MoE via <code>DSV41_W72_PF_MOE_NATIVE=1</code>, native BF16 <code>lm_head</code>, exact BF16/MXFP8 NSA KV; MXFP4 sparse indexer + optional FP4 drafter). Restores <strong>0.871365</strong> overall NLL (<code>short 1.296022</code> / <code>32K 0.553487</code>, 0 non-finite, eliminating <code>v2.0.0</code>&rsquo;s <code>+0.0050</code> drift), ships four community fixes from @Blackwellboy (packed-prefill Engram user isolation #10, P0 <code>topk_row_off</code> <code>L21..39</code> #11, batch-mode logprobs / 1-token-repeat rank sync #12, and <code>&gt;135K</code> Bank-0 Engram hash limit #13), eliminates three prefill MoE CUDA data races, fixes <code>&gt;376K..1M</code> indexer SMEM overflow (live-verified <strong>381,030-tok</strong> cold prefill at <strong>18,002 tok/s</strong> + 12 turns past 389K), hardens wide-verify <code>M=65..128</code> safety, and adds RFC 9112 chunked SSE / incremental tool-call streaming plus Ubuntu 24.04 <code>pkill</code> handling&mdash;reaching <strong>18,836 tok/s</strong> 131K / <strong>18,611 tok/s</strong> 262K cold prefill (4.08M tok/s warm replay), <strong>85.6</strong> prose (+11.4) / <strong>116.7</strong> code / <strong>174.7 tok/s</strong> structured decode, <strong>267.8 tok/s</strong> C=8 (+16.2), <strong>15.31 s</strong> staggered C=4, <strong>24/24</strong> needles, and up to <strong>5,579.8 tok/s</strong> decode (<strong>3,700.1 tok/s</strong> E2E) on audited 5,000-line Python edits.</p>
     <p><a href="/releases/dsv41-v2/"><strong>Read the DSV41 V2 (<code>v2.0.1</code>) release notes &rarr;</strong></a> &middot; <a href="/open-source/">Installation</a> &middot; <a href="https://github.com/Aldrise/aldrise-dsv41-spark/tree/v2.0.1">GitHub <code>v2.0.1</code></a> &middot; <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Optional overlay on Hugging Face</a></p>
