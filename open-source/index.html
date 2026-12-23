@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Open source — ALDRISE</title>
-  <meta name="description" content="Build ALDRISE Engine V8.2 for 1 to 4 NVIDIA DGX Sparks with zero Docker or Python runtime dependencies and reuse V8.0/V8.1 sidecars.">
+  <meta name="description" content="Build ALDRISE Engine DSV41 V2 (v2.0.1) for DeepSeek-V4.1-Flash-1214 on 4x DGX Spark or ALDRISE Engine V8.2 for Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks with zero Docker or Python runtime dependencies.">
   <link rel="canonical" href="https://aldrise.com/open-source/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ALDRISE">
   <meta property="og:title" content="Open source — ALDRISE">
-  <meta property="og:description" content="Build ALDRISE Engine V8.2 for 1 to 4 NVIDIA DGX Sparks with zero Docker or Python runtime dependencies and reuse V8.0/V8.1 sidecars.">
+  <meta property="og:description" content="Build ALDRISE Engine DSV41 V2 (v2.0.1) for DeepSeek-V4.1-Flash-1214 on 4x DGX Spark or ALDRISE Engine V8.2 for Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks with zero Docker or Python runtime dependencies.">
   <meta property="og:url" content="https://aldrise.com/open-source/">
-  <meta property="og:image" content="https://aldrise.com/assets/og-v82.png">
+  <meta property="og:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="Open source — ALDRISE">
-  <meta name="twitter:description" content="Build ALDRISE Engine V8.2 for 1 to 4 NVIDIA DGX Sparks with zero Docker or Python runtime dependencies and reuse V8.0/V8.1 sidecars.">
-  <meta name="twitter:image" content="https://aldrise.com/assets/og-v82.png">
+  <meta name="twitter:description" content="Build ALDRISE Engine DSV41 V2 (v2.0.1) for DeepSeek-V4.1-Flash-1214 on 4x DGX Spark or ALDRISE Engine V8.2 for Qwen4-35B-A3B on 1 to 4 NVIDIA DGX Sparks with zero Docker or Python runtime dependencies.">
+  <meta name="twitter:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,14 +46,14 @@
   <main class="page-wrap report-wrap">
     <h1 class="page-title">Open source</h1>
     <p class="page-deck">Build <a href="/research/dsv41-v2/">ALDRISE Engine DSV41 V2</a> (DeepSeek-V4.1-Flash-1214 on 4&times; DGX Spark) or <a href="/releases/v8-2/">ALDRISE Engine V8.2</a> (Qwen4-35B-A3B on 1&ndash;4 DGX Sparks).</p>
-    <p><strong>DSV41 V2:</strong> <a href="https://github.com/Aldrise/aldrise-dsv41-spark/tree/v2.0.0">GitHub <code>v2.0.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Optional HF overlay</a> &middot; <a href="/research/dsv41-v2/">Architecture paper</a></p>
+    <p><strong>DSV41 V2:</strong> <a href="https://github.com/Aldrise/aldrise-dsv41-spark/tree/v2.0.1">GitHub <code>v2.0.1</code></a> &middot; <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Optional HF overlay</a> &middot; <a href="/research/dsv41-v2/">Architecture paper</a></p>
     <p><strong>Qwen4 V8.2:</strong> <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.2.0">GitHub <code>v8.2.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">Weights on Hugging Face</a> &middot; <a href="/releases/v8-2/#scaling">Benchmarks</a></p>
 
-    <h2>Run DSV41 V2 on 4&times; DGX Spark</h2>
-    <pre><code>git clone --branch v2.0.0 https://github.com/Aldrise/aldrise-dsv41-spark.git
+    <h2>Run DSV41 V2 (<code>v2.0.1</code>) on 4&times; DGX Spark</h2>
+    <pre><code>git clone --branch v2.0.1 https://github.com/Aldrise/aldrise-dsv41-spark.git
 cd aldrise-dsv41-spark
 make -j$(nproc) all bin/w2b_ring_test bin/test_v2_chat_template bin/test_w61_serving_hooks bin/test_w70_sievetok_serving</code></pre>
-    <p>Runs 100% standalone on unmodified stock <code>deepseek-ai/DeepSeek-V4.1-Flash-1214</code> weights (0 extra weight downloads required), with an optional lossless hot-swappable MTP overlay (<code>fp8_u9_spark_think.safetensors</code>, 7.39 GiB) on <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Hugging Face</a>. See the <a href="/releases/dsv41-v2/#install">launch guide</a> and <a href="/research/dsv41-v2/">architecture paper</a>.</p>
+    <p>Runs 100% standalone on unmodified stock <code>deepseek-ai/DeepSeek-V4.1-Flash-1214</code> weights at strict native target precision (0 extra weight downloads required), bundling <code>configs/golden_w72_flags.json</code>, <code>assets/cfmlp_1214_w58_b15.bin</code>, and <code>assets/vocab_lut_49152.bin</code>, with an optional hot-swappable drafter overlay (<code>fp8_u11_spark_super.safetensors</code>, 7.39 GiB, <code>SHA-256: 59c4db4dbc3ea2b8bbf80710b3646a1e9f1d1f21ad84a05a29df285cb84d8fc8</code>) on <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Hugging Face</a>. See the <a href="/releases/dsv41-v2/#install">launch guide</a> and <a href="/research/dsv41-v2/">architecture paper</a>.</p>
 
     <h2>Run V8.2 on DGX Spark</h2>
     <p>Use a DGX Spark with CUDA 13, GNU Make, and a C++17 compiler (<code>libibverbs-dev</code> enables <code>build/libspark_rdma_tp3.so</code> for 2-to-4-Spark clusters). Clone the <code>v8.2.0</code> tag and build all native targets:</p>
@@ -74,7 +74,7 @@ make -j4</code></pre>
   author = {{ALDRISE}},
   year   = {2026},
   month  = dec,
-  note   = {Systems and architecture technical report, ALDRISE Engine DSV41 V2 (v2.0.0)},
+  note   = {Systems and architecture technical report, ALDRISE Engine DSV41 V2 (v2.0.1)},
   url    = {https://aldrise.com/research/dsv41-v2/}
 }</code></pre>
     <pre><code>@misc{aldrise2026v82,
