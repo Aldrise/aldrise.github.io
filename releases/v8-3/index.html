@@ -15,12 +15,12 @@
   <meta property="og:title" content="ALDRISE Engine V8.3 — 18.3K cold prefill, 11/12 zero-loss single build, and 480.8 tok/s C8 on DGX Spark">
   <meta property="og:description" content="18,281 tok/s cold prefill on stock CUDA 13.0, 2-7 ms warm replay (36.75M tok/s at 262K), 11/12 executable quality, 24/24 needles in 99.7s, 10.33 s staggered C4, 480.8 tok/s C8, and 0 GB of new weights.">
   <meta property="og:url" content="https://aldrise.com/releases/v8-3/">
-  <meta property="og:image" content="https://aldrise.com/assets/og-v82.png">
+  <meta property="og:image" content="https://aldrise.com/assets/og-v83.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="ALDRISE Engine V8.3 — 18.3K cold prefill, 11/12 zero-loss single build, and 480.8 tok/s C8 on DGX Spark">
   <meta name="twitter:description" content="18,281 tok/s cold prefill on stock CUDA 13.0, 11/12 executable quality, 24/24 needles in 99.7s, 272.3 code / 136.2 prose / 420.6 structured, 10.33 s staggered C4, 480.8 tok/s C8, and 0 GB of new weights.">
-  <meta name="twitter:image" content="https://aldrise.com/assets/og-v82.png">
+  <meta name="twitter:image" content="https://aldrise.com/assets/og-v83.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,6 +56,10 @@
       <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.3.0">GitHub <code>v8.3.0</code></a>
       <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">Hugging Face</a>
     </div>
+    <figure class="release-film" aria-label="ALDRISE Engine V8.3 overview">
+      <video autoplay loop muted playsinline controls preload="metadata" poster="/assets/og-v83.png"><source src="/assets/aldrise-v83-release.mp4" type="video/mp4"></video>
+      <figcaption>ALDRISE Engine V8.3 (<code>v8.3.0</code>) &middot; Silent 1080p60 release film &middot; <a href="/assets/aldrise-v83-release.mp4">Watch full 1080p60 MP4</a></figcaption>
+    </figure>
 
     <h2 id="prefill">1. W17 zero-spill <code>sm_121a</code> prefill kernel suite (18.3K tok/s on stock CUDA 13.0)</h2>
     <p>In V8.1 and V8.2, cold prefill plateaued at 15.1K&ndash;15.8K tok/s because dense projections fell back to FP8 across 16 outer layers and chunks below 8,192 rows, while hyper-connection residual writes, QSA scoring, Top-512 selection, and GDN <code>BA</code> projections consumed extra LPDDR5x round-trips. V8.3 replaces those stages with a unified zero-spill <code>sm_121a</code> kernel family (<code>Q4_W17_*</code>) compiled on stock CUDA 13.0:</p>
