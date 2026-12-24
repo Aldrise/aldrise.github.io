@@ -53,6 +53,7 @@
       <a href="#vision-454k">CUDA ViT Vision &amp; 454K cache</a>
       <a href="#quant-scope">0.79% runtime MXFP4 breakdown</a>
       <a href="#install">Build &amp; launch</a>
+      <a href="/research/dsv41-quant-v2-1/">Architecture paper</a>
       <a href="https://github.com/Aldrise/aldrise-dsv41-spark-quant/tree/v2.1.0">GitHub <code>v2.1.0</code></a>
       <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Hugging Face overlay</a>
       <a href="/releases/dsv41-v2/">Strict-Native <code>v2.0.1</code></a>
@@ -88,7 +89,7 @@
 
     <h2 id="vision-454k">2. Native CUDA ViT vision &amp; <code>454K</code> multimodal prefix caching</h2>
     <ul>
-      <li><strong>Zero-Python 32-layer BF16 DeepSeek ViT encoder (<code>src/dsv41_vision.cu</code>):</strong> Decodes PNG, JPEG, WebP, BMP, and GIF images natively in C++17 (<code>stb_image</code>) and executes the 32-layer BF16 ViT + 3&times;3 pixel aligner lazily on Rank 0 CUDA (`0 B` overhead for text-only workloads). Supported across both OpenAI <code>/v1/chat/completions</code> and Anthropic <code>/v1/messages</code>.</li>
+      <li><strong>Zero-Python 32-layer BF16 DeepSeek ViT encoder (<code>src/dsv41_vision.cu</code>):</strong> Decodes PNG, JPEG, WebP, BMP, and GIF images natively in C++17 (<code>stb_image</code>) and executes the 32-layer BF16 ViT + 3&times;3 pixel aligner lazily on Rank 0 CUDA (<code>0 B</code> overhead for text-only workloads). Supported across both OpenAI <code>/v1/chat/completions</code> and Anthropic <code>/v1/messages</code>.</li>
       <li><strong><code>1 GiB</code> (256-entry) ViT embedding LRU cache (<code>include/v2_vision_http.h</code>):</strong> Keys each encoded image grid by streaming 128-bit digest + 128-byte edge sampling, eliminating multi-turn screenshot re-encoding in coding agents (cutting <code>64.8 s/turn</code> historical ViT re-encode to <strong>85.7 ms</strong>).</li>
       <li><strong>Incremental multimodal prefix caching &amp; Rank <code>0..3</code> slot sync (<code>src/engine_tp3.cu</code>, <code>src/batch_engine.inl</code>):</strong> Stamps 64-bit image content hashes directly into the first four image placeholder tokens, filters vision spans strictly to <code>[hit.keep, n)</code>, protects active <code>Slot 0</code> exclusive sessions from Bank <code>1..7</code> eviction, adds <code>&lt;think&gt;</code>-strip <code>Earlier</code> snapshot continuity, and enables default-ON V2.1 code-fence repetition breakers (<code>exact_32g_fence_think</code>).</li>
       <li><strong>Live <code>454,247</code>-token agent receipt:</strong> Tested over 129 continuous multimodal OpenChamber coding turns up to 454,247 tokens: <strong>498.4 ms</strong> TTFT, <strong>99.98%</strong> KV cache hit (454,169 / 454,247), <strong>85.7 ms</strong> ViT lookup, and <strong>87.6&ndash;107.6 tok/s</strong> live generation.</li>
@@ -115,7 +116,7 @@ make -j$(nproc) all bin/w2b_ring_test bin/test_v2_chat_template bin/test_w61_ser
   --mtp-overlay ~/.cache/aldrise/dsv41/overlays/fp8_u12_spark_super.safetensors \
   --preset-json configs/golden_w73_v21_flags.json \
   --port 21888</code></pre>
-    <p><a href="/releases/dsv41-v2/">DSV41 V2 Strict-Native (<code>v2.0.1</code>)</a> &middot; <a href="/releases/v8-3/">Qwen4 V8.3 release notes</a> &middot; <a href="/open-source/">Open source</a> &middot; <a href="/releases/">All releases</a></p>
+    <p><a href="/research/dsv41-quant-v2-1/">Architecture paper (<code>v2.1.0</code>)</a> &middot; <a href="/releases/dsv41-v2/">DSV41 V2 Strict-Native (<code>v2.0.1</code>)</a> &middot; <a href="/releases/v8-3/">Qwen4 V8.3 release notes</a> &middot; <a href="/open-source/">Open source</a> &middot; <a href="/releases/">All releases</a></p>
   </main>
 
   <footer class="site-footer">

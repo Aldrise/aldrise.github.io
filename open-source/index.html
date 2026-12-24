@@ -46,7 +46,7 @@
   <main class="page-wrap report-wrap">
     <h1 class="page-title">Open source</h1>
     <p class="page-deck">Build <a href="/releases/dsv41-quant-v2-1/">ALDRISE Engine DSV41 V2.1 Quant (<code>v2.1.0</code>)</a>, <a href="/releases/dsv41-v2/">strict-native DSV41 V2 (<code>v2.0.1</code>)</a> (DeepSeek-V4.1-Flash-1214 on 4&times; DGX Spark), or <a href="/releases/v8-3/">ALDRISE Engine V8.3</a> (Qwen4-35B-A3B on 1&ndash;4 DGX Sparks).</p>
-    <p><strong>DSV41 V2.1 Quant:</strong> <a href="https://github.com/Aldrise/aldrise-dsv41-spark-quant/tree/v2.1.0">GitHub <code>v2.1.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Optional HF overlay</a> &middot; <a href="/releases/dsv41-quant-v2-1/">Release notes</a></p>
+    <p><strong>DSV41 V2.1 Quant:</strong> <a href="https://github.com/Aldrise/aldrise-dsv41-spark-quant/tree/v2.1.0">GitHub <code>v2.1.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Optional HF overlay</a> &middot; <a href="/releases/dsv41-quant-v2-1/">Release notes</a> &middot; <a href="/research/dsv41-quant-v2-1/">Architecture paper</a></p>
     <p><strong>DSV41 V2 (Strict Native):</strong> <a href="https://github.com/Aldrise/aldrise-dsv41-spark/tree/v2.0.1">GitHub <code>v2.0.1</code></a> &middot; <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Optional HF overlay</a> &middot; <a href="/research/dsv41-v2/">Architecture paper</a></p>
     <p><strong>Qwen4 V8.3:</strong> <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.3.0">GitHub <code>v8.3.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">Weights on Hugging Face</a> &middot; <a href="/releases/v8-3/#benchmarks">Benchmarks</a></p>
 
@@ -54,7 +54,7 @@
     <pre><code>git clone --branch v2.1.0 https://github.com/Aldrise/aldrise-dsv41-spark-quant.git
 cd aldrise-dsv41-spark-quant
 make -j$(nproc) all bin/w2b_ring_test bin/test_v2_chat_template bin/test_w61_serving_hooks</code></pre>
-    <p>Companion quantized track to strict-native <a href="https://github.com/Aldrise/aldrise-dsv41-spark/tree/v2.0.1"><code>Aldrise/aldrise-dsv41-spark</code></a>: runs on unmodified stock <code>deepseek-ai/DeepSeek-V4.1-Flash-1214</code> weights (0 GB target re-downloads, unchanged <code>FastBoot</code> <code>.pack</code> key), adds built-in <strong>32-layer BF16 CUDA ViT vision</strong> + <strong>1 GiB multimodal prefix cache</strong> (<strong>498.4 ms</strong> TTFT at <strong>454K</strong> context), bundles <code>configs/golden_w73_v21_flags.json</code>, <code>assets/cfmlp_u12_w73.bin</code>, and <code>assets/vocab_lut_49152.bin</code>, with an optional hot-swappable drafter overlay (<code>fp8_u12_spark_super.safetensors</code>, 7.39 GiB, <code>SHA-256: e1c02ccf88f3486431f4da1b8c38b787b99789435601b17f225041951bb85a68</code>) on <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Hugging Face</a>. See the <a href="/releases/dsv41-quant-v2-1/#install">launch guide</a>.</p>
+    <p>Companion quantized track to strict-native <a href="https://github.com/Aldrise/aldrise-dsv41-spark/tree/v2.0.1"><code>Aldrise/aldrise-dsv41-spark</code></a>: runs on unmodified stock <code>deepseek-ai/DeepSeek-V4.1-Flash-1214</code> weights (0 GB target re-downloads, unchanged <code>FastBoot</code> <code>.pack</code> key), adds built-in <strong>32-layer BF16 CUDA ViT vision</strong> + <strong>1 GiB multimodal prefix cache</strong> (<strong>498.4 ms</strong> TTFT at <strong>454K</strong> context), bundles <code>configs/golden_w73_v21_flags.json</code>, <code>assets/cfmlp_u12_w73.bin</code>, and <code>assets/vocab_lut_49152.bin</code>, with an optional hot-swappable drafter overlay (<code>fp8_u12_spark_super.safetensors</code>, 7.39 GiB, <code>SHA-256: e1c02ccf88f3486431f4da1b8c38b787b99789435601b17f225041951bb85a68</code>) on <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Hugging Face</a>. See the <a href="/releases/dsv41-quant-v2-1/#install">launch guide</a> and <a href="/research/dsv41-quant-v2-1/">architecture paper</a>.</p>
 
     <h2>Run Strict-Native DSV41 V2 (<code>v2.0.1</code>) on 4&times; DGX Spark</h2>
     <pre><code>git clone --branch v2.0.1 https://github.com/Aldrise/aldrise-dsv41-spark.git
@@ -77,12 +77,12 @@ make -j4</code></pre>
 
     <h2 id="citation">Cite this work</h2>
     <pre><code>@misc{aldrise2026dsv41quant,
-  title  = {ALDRISE Engine DSV41 V2.1 Quant: 0.79\% Boot-Time Dense MXFP4, Native 32-Layer BF16 CUDA ViT Vision, and 498 ms 454K Multimodal Prefix Caching for DeepSeek-V4.1-Flash across 4x DGX Spark},
+  title  = {ALDRISE Engine DSV41 V2.1 Quant: Boot-Time 0.79\% Runtime Dense MXFP4, Hoisted 0-ULP W2 Register Transposes, NVFP4-2T Cauchy-Schwarz Head Screening, and 454K-Token Content-Addressed Multimodal KV Caching across 4x DGX Spark},
   author = {{ALDRISE}},
   year   = {2026},
   month  = dec,
-  note   = {Technical release notes, ALDRISE Engine DSV41 V2.1 Quant (v2.1.0)},
-  url    = {https://aldrise.com/releases/dsv41-quant-v2-1/}
+  note   = {Systems and architecture technical report, ALDRISE Engine DSV41 V2.1 Quant (v2.1.0)},
+  url    = {https://aldrise.com/research/dsv41-quant-v2-1/}
 }</code></pre>
     <pre><code>@misc{aldrise2026v83,
   title  = {ALDRISE Engine V8.3 — 18.3K cold prefill, 11/12 zero-loss single build, 10.33 s staggered C4, and 480.8 tok/s C8 on DGX Spark},
