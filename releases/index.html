@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Releases — ALDRISE</title>
-  <meta name="description" content="ALDRISE Engine V8.3 (Qwen4) and DSV41 V2 (v2.0.1) technical notes, software, and weights with the V8.2, V8.1, V8.0, V5.9.2 and V5.8.5 release archive.">
+  <meta name="description" content="ALDRISE Engine DSV41 V2.1 Quant (v2.1.0), Engine V8.3 (Qwen4), and strict-native DSV41 V2 (v2.0.1) technical notes, software, and weights with the full release archive.">
   <link rel="canonical" href="https://aldrise.com/releases/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="ALDRISE">
   <meta property="og:title" content="Releases — ALDRISE">
-  <meta property="og:description" content="ALDRISE Engine V8.3 (Qwen4) and DSV41 V2 (v2.0.1) technical notes, software, and weights with the V8.2, V8.1, V8.0, V5.9.2 and V5.8.5 release archive.">
+  <meta property="og:description" content="ALDRISE Engine DSV41 V2.1 Quant (v2.1.0), Engine V8.3 (Qwen4), and strict-native DSV41 V2 (v2.0.1) technical notes, software, and weights with the full release archive.">
   <meta property="og:url" content="https://aldrise.com/releases/">
-  <meta property="og:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
+  <meta property="og:image" content="https://aldrise.com/assets/og-dsv41-quant-v21.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@AldriseAI">
   <meta name="twitter:title" content="Releases — ALDRISE">
-  <meta name="twitter:description" content="ALDRISE Engine V8.3 (Qwen4) and DSV41 V2 (v2.0.1) technical notes, software, and weights with the V8.2, V8.1, V8.0, V5.9.2 and V5.8.5 release archive.">
-  <meta name="twitter:image" content="https://aldrise.com/assets/og-dsv41-v2.png">
+  <meta name="twitter:description" content="ALDRISE Engine DSV41 V2.1 Quant (v2.1.0), Engine V8.3 (Qwen4), and strict-native DSV41 V2 (v2.0.1) technical notes, software, and weights with the full release archive.">
+  <meta name="twitter:image" content="https://aldrise.com/assets/og-dsv41-quant-v21.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,6 +46,12 @@
   <main class="page-wrap">
     <h1 class="page-title">Releases</h1>
     <p class="page-deck">ALDRISE Engine releases, model-specific weight distributions, and technical reports.</p>
+
+    <hr class="section-rule">
+    <div class="eyebrow-date">December 24, 2026 &middot; Current DSV41 Quant release &middot; Technical notes</div>
+    <h2 style="margin-top:4px;"><a href="/releases/dsv41-quant-v2-1/">ALDRISE Engine DSV41 V2.1 Quant (v2.1.0) &mdash; 20.3K cold prefill, 146.2 tok/s code, 299.9 tok/s C=8 &amp; 454K native CUDA ViT vision</a></h2>
+    <p>Companion runtime-quantized repository <a href="https://github.com/Aldrise/aldrise-dsv41-spark-quant/tree/v2.1.0"><code>Aldrise/aldrise-dsv41-spark-quant</code></a> (<code>v2.1.0</code>; keeping <a href="/releases/dsv41-v2/"><code>v2.0.1</code></a> strict-native) runs unmodified stock <code>DeepSeek-V4.1-Flash-1214</code> with 0 GB of base checkpoint downloads, converting just <strong>0.79%</strong> of dense params (<code>L2..L38</code>) to MXFP4 at boot plus <code>MXFP4</code> prefill MoE and decode tail-expert skipping&mdash;reaching <strong>20,327 tok/s</strong> 131K / <strong>19,790 tok/s</strong> 262K cold prefill (<strong>12.18M tok/s</strong> warm replay), <strong>146.18</strong> code / <strong>94.51</strong> prose / <strong>211.08 tok/s</strong> structured decode, <strong>299.87 tok/s</strong> C=8 (<strong>311.1</strong> peak), <strong>13.04 s</strong> staggered C=4, <strong>24/24</strong> needles, <strong>11/12</strong> quality, <strong>0.881502</strong> NLL (0 non-finite), <strong>6/6</strong> complete capabilities including native <strong>32-layer BF16 CUDA ViT vision</strong>, and <strong>498.4 ms</strong> TTFT across 454,247 multimodal context tokens (99.98% hit).</p>
+    <p><a href="/releases/dsv41-quant-v2-1/"><strong>Read the DSV41 V2.1 Quant (<code>v2.1.0</code>) release notes &rarr;</strong></a> &middot; <a href="/open-source/">Installation</a> &middot; <a href="https://github.com/Aldrise/aldrise-dsv41-spark-quant/tree/v2.1.0">GitHub <code>v2.1.0</code></a> &middot; <a href="https://huggingface.co/ALDRISE/DeepSeek-V4.1-Flash-1214-ALDRISE-SM121">Optional overlay on Hugging Face</a></p>
 
     <hr class="section-rule">
     <div class="eyebrow-date">December 23, 2026 &middot; Current Qwen4 release &middot; Technical notes</div>
