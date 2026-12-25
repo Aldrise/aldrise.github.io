@@ -53,7 +53,7 @@
       <a href="#benchmarks">V8.3 vs V8.2 benchmarks</a>
       <a href="#serving">RFC 9112 &amp; Shadow SAM</a>
       <a href="#upgrade">Install &amp; upgrade</a>
-      <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.3.0">GitHub <code>v8.3.0</code></a>
+      <a href="https://github.com/Aldrise/aldrise-qwen4-spark/tree/v8.3.2">GitHub <code>v8.3.2</code></a>
       <a href="https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121">Hugging Face</a>
     </div>
     <figure class="release-film" aria-label="ALDRISE Engine V8.3 overview">
@@ -121,11 +121,11 @@
     </ul>
 
     <h2 id="upgrade">5. Install, upgrade, checksums &amp; acknowledgments</h2>
-    <p>Use a DGX Spark with stock CUDA 13.0, GNU Make, and a C++17 compiler (<code>libibverbs-dev</code> enables <code>build/libspark_rdma_tp3.so</code> for 2-to-4-Spark clusters). Clone the <code>v8.3.0</code> tag and build all native targets:</p>
-    <pre><code>git clone --branch v8.3.0 https://github.com/Aldrise/aldrise-qwen4-spark.git
+    <p>Use a DGX Spark with stock CUDA 13.0, GNU Make, and a C++17 compiler (<code>libibverbs-dev</code> enables <code>build/libspark_rdma_tp3.so</code> for 2-to-4-Spark clusters). Clone the <code>v8.3.2</code> tag and build all native targets:</p>
+    <pre><code>git clone --branch v8.3.2 https://github.com/Aldrise/aldrise-qwen4-spark.git
 cd aldrise-qwen4-spark
 make -j4</code></pre>
-    <p><strong>Upgrading from V8.0, V8.1, or V8.2?</strong> Reuse your existing checkpoint (either the 11-shard RadixArk or 4-shard NVIDIA NVFP4 snapshot) and all 40 files in <a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.3.0/SHA256SUMS.sidecars"><code>SHA256SUMS.sidecars</code></a>&mdash;<strong>0 GB of new weights</strong> are required. New installations can run <code>./scripts/setup_and_download.sh</code>.</p>
+    <p><strong>Upgrading from V8.0, V8.1, or V8.2?</strong> Reuse your existing checkpoint (either the 11-shard RadixArk or 4-shard NVIDIA NVFP4 snapshot) and all 40 files in <a href="https://github.com/Aldrise/aldrise-qwen4-spark/blob/v8.3.2/SHA256SUMS.sidecars"><code>SHA256SUMS.sidecars</code></a>&mdash;<strong>0 GB of new weights</strong> are required. New installations can run <code>./scripts/setup_and_download.sh</code>.</p>
     <p>Verify checksums offline and start the bare-metal C++17 text stack (zero Docker, zero Python runtime):</p>
     <pre><code>./scripts/start_aldrise_v82_native.sh --check --verify-hashes
 ./scripts/start_aldrise_v82_native.sh</code></pre>
